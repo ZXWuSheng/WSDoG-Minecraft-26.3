@@ -1,0 +1,125 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = 'WSDoG' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories { mavenCentral() }
+
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+configurations.gameTestImplementation.extendsFrom configurations.implementation
+configurations.gameTestRuntimeOnly.extendsFrom configurations.runtimeOnly
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+            ideName = 'Minecraft Client'
+        }
+        playClient {
+            client()
+            ideName = 'Minecraft Play World'
+            // Manual play in the existing QA world; the automation mod is not loaded.
+            programArguments.addAll '--quickPlaySingleplayer', 'Devourer-QA', '--width', '1280', '--height', '720'
+        }
+        qaClient {
+            client()
+            gameDirectory = project.file('runs/qa')
+            ideName = 'Minecraft QA (auto-exit)'
+            systemProperty 'devourer.qa', 'true'
+            systemProperty 'devourer.qaShort', (project.findProperty('qaShort') ?: 'false').toString()
+            systemProperty 'devourer.qaCinematic', (project.findProperty('qaCinematic') ?: 'false').toString()
+            systemProperty 'devourer.qaHud', (project.findProperty('qaHud') ?: 'false').toString()
+            systemProperty 'devourer.qaSurvival', (project.findProperty('qaSurvival') ?: 'false').toString()
+            systemProperty 'devourer.qaAttempt', (project.findProperty('qaAttempt') ?: '1').toString()
+            systemProperty 'devourer.qaDash', (project.findProperty('qaDash') ?: 'false').toString()
+            systemProperty 'devourer.qaArrows', (project.findProperty('qaArrows') ?: 'false').toString()
+            systemProperty 'devourer.qaRemote', (project.findProperty('qaRemote') ?: 'false').toString()
+            systemProperty 'devourer.qaShader', (project.findProperty('qaShader') ?: 'false').toString()
+            systemProperty 'devourer.qaProfile', (project.findProperty('qaProfile') ?: '').toString()
+            if (project.hasProperty('qaProfile')) jvmArgument '-XX:StartFlightRecording=filename=profile-' + project.property('qaProfile') + '.jfr,settings=profile,dumponexit=true'
+            if (project.hasProperty('qaRemote')) programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25576'
+            else programArguments.addAll '--quickPlaySingleplayer', 'Devourer-QA'
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
+        server {
+            server()
+            ideName = 'Minecraft Server'
+            gameDirectory = project.file('runs/server')
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            if (project.hasProperty('qaInterop')) gameDirectory = project.file('runs/interop')
+            ideName = 'Minecraft Game Tests'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'devourer.qaBalance', (project.findProperty('qaBalance') ?: 'false').toString()
+            systemProperty 'devourer.qaHealth', (project.findProperty('qaHealth') ?: 'false').toString()
+            systemProperty 'devourer.qaInterop', (project.findProperty('qaInterop') ?: 'false').toString()
+            systemProperty 'devourer.qaEquipment', (project.findProperty('qaEquipment') ?: 'false').toString()
+            systemProperty 'devourer.qaRules', (project.findProperty('qaRules') ?: 'false').toString()
+            systemProperty 'devourer.qaArrows', (project.findProperty('qaArrows') ?: 'false').toString()
+            systemProperty 'devourer.qaDash', (project.findProperty('qaDash') ?: 'false').toString()
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+        devourer_tests { sourceSet sourceSets.gameTest }
+    }
+    runs.client.loadedMods = [mods.wsdog]
+    runs.playClient.loadedMods = [mods.wsdog]
+    runs.server.loadedMods = [mods.wsdog]
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(Test).configureEach { useJUnitPlatform() }
+tasks.register('qaHarnessJar', Jar) {
+    archiveBaseName = 'WSDoG-QA-ONLY'
+    from sourceSets.gameTest.output
+    dependsOn gameTestClasses
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(Jar).configureEach { includeEmptyDirs = false }
+
+processResources { from('THIRD_PARTY_NOTICES.md') { into 'META-INF' } }
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    filteringCharset = 'UTF-8'
+    var properties = [mod_id: mod_id, mod_name: mod_name, mod_license: mod_license,
+                      mod_version: mod_version, neo_version: neo_version,
+                      minecraft_version_range: minecraft_version_range]
+    inputs.properties properties
+    expand properties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+idea.module.downloadSources = true
+
+tasks.register('prepareIdeRuns') {
+    group = 'ide'
+    description = 'Compile sources and prepare all IDE launch files without starting the game.'
+    dependsOn 'classes', 'gameTestClasses', 'prepareClientRun', 'preparePlayClientRun',
+            'prepareServerRun', 'prepareQaClientRun', 'prepareGameTestServerRun'
+}

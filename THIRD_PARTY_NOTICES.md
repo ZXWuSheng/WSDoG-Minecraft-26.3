@@ -1,0 +1,35 @@
+# Third-party assets
+
+WSDoG project author: **ZX_Wu_Sheng**. The names below credit the original creators of references and third-party assets; they are not listed as authors of this independent mod. The mod menu exposes these credits and source links in Chinese and English as of 0.3.0beta.
+
+The Devourer head, body and tail models and their shared texture are from **MC Calamity**, by **Scourge Nerds**.
+
+- Project: https://modrinth.com/datapack/mc-calamity
+- Authors: https://modrinth.com/organization/calamity-mc
+- License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+- License terms: https://creativecommons.org/licenses/by/4.0/
+- Source release: MC Calamity 0.2.5, version ID UDrdjY4i
+- Download: https://cdn.modrinth.com/data/y7VxdN7W/versions/UDrdjY4i/mc-calamity-0.2.5.jar
+- Archive SHA-512: a756a2d1a50ca74e189196bc3c914ac5c55b396de7085c72dd0d60542e8a264fbbf47e050c456816894d29602988af7866bd484dab6c20e674b851f9867bf3bc
+- Original entries: assets/mc_calamity/models/item/entity/devourer_of_gods_{head,body,tail}.json and assets/mc_calamity/textures/item/entity/devourer_of_gods.png.
+- Unmodified copies: art/vendor/mc-calamity/.
+- Adaptations: resource namespace changed, editor-only groups and item display transforms omitted from runtime boss models; jaw groups separated for animation; all three parts rendered at the same uniform scale of 6.3 in 0.2.2 (previously 4.2). The game defaults to 24 body parts. Version 0.2.7 restores the original 99 cubes across the five unique parts at the user's request; the 45 layered armour and bevel cubes introduced in 0.2.6 are no longer shipped. Original texture, proportions, spikes, teeth and jaw pivots are preserved. Editable source: art/devourer-original-restored.bbmodel; original part data: art/model-depth/baseline. The withdrawn relief experiment remains archived locally in art/devourer-depth-v3.bbmodel.
+- No MC Calamity code or sound files are included.
+
+The character is inspired by the Devourer of Gods from Terraria's Calamity Mod, by the Calamity team. This is an independent fan project and is not endorsed by either team. Original Calamity reference images remain research-only and are not included in the mod JAR.
+
+The status-effect icon and v4/v5 HUD are project-created assets. V5 preserves the approved head proportions, repairs the aperture and adds runtime animation. Sound fallbacks refer to installed Minecraft events; Minecraft sound files are not copied into this mod.
+
+Attack behavior reference: Yuruni's DoG 1.2.0 (Minecraft 1.21.1 NeoForge hotfix1), https://www.curseforge.com/minecraft/mc-mods/dog . Its archive is All Rights Reserved. This 26.3 project reimplements observed attack timing and geometric specifications; its source and art assets are not redistributed in this JAR. Research/decompilation stays outside the runtime resources.
+
+Version 0.2.1 also reimplements the reference's 410-tick summon choreography and cyan/purple quote presentation. Short Devourer title/taunt strings refer to the supplied reference and the Terraria Calamity character; Chinese wording is translated for this project. No reference rendering source or texture was copied.
+
+Optional local audio pack, NOT included in this JAR:
+- Calamity Mod Public: https://github.com/CalamityTeam/CalamityModPublic , commit 1a8cebd27ec5615316b78f71973446b5528d2b78.
+- Calamity Mod Music Public: https://github.com/CalamityTeam/CalamityModMusicPublic , commit cb64906735ad6ac58d55bd7fed2fc729925619dd.
+- Music composed by DM DOKURO: The Scourge of the Universe and Universal Collapse.
+- Original OGG files and upstream license texts are retained in art/audio/calamity-original. scripts/prepare-calamity-audio.ps1 records hashes and creates a separate local evaluation pack. The audio is proprietary; public redistribution permission has not been established. Do not bundle that pack into a public release.
+
+0.2.2 summon icon: exact transparent PNG supplied by the user on 2026-10-21, preserved at art/cosmic-worm-user-reference.png (38 x 44). This asset is not claimed as project-original; its upstream source/license was not supplied. The independently drawn alternative remains in art/cosmic-worm-original-64.png and art/cosmic-worm-64.bbmodel but is not used in the runtime JAR. Trophy geometry derives from the licensed MC Calamity head above; user-authored display transforms are preserved in art/devourer-trophy-user-position.json.
+
+Iris and Sodium are optional compatibility-test dependencies, not redistributed in this JAR. Integration uses IrisApi v0 assignPipeline. Shader packs were downloaded from their authors' Modrinth releases for local QA only and are not bundled in the delivery.

@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="devourer_tests"
+version="1"
+displayName="Devourer development tests"
+[[dependencies.devourer_tests]]
+modId="wsdog"
+type="required"
+versionRange="[0.3.0beta]"
+ordering="AFTER"
+side="BOTH"

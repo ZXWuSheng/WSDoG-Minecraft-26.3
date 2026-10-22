@@ -1,0 +1,15 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="DoG - Client Debug" type="Application" factoryName="Application">
+    <option name="ALTERNATIVE_JRE_PATH" value="$PROJECT_DIR$/.tools/jdk25/jdk-25.0.4.1+1" />
+    <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+    <option name="MAIN_CLASS_NAME" value="net.neoforged.devlaunch.Main" />
+    <module name="devourer-of-gods.main" />
+    <option name="PROGRAM_PARAMETERS" value="@&quot;$PROJECT_DIR$/build/moddev/clientRunProgramArgs.txt&quot;" />
+    <option name="VM_PARAMETERS" value="@&quot;$PROJECT_DIR$/build/moddev/clientRunVmArgs.txt&quot; &quot;-Dfml.modFolders=wsdog%%$PROJECT_DIR$/build/classes/java/main;wsdog%%$PROJECT_DIR$/build/resources/main&quot;" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/run" />
+    <shortenClasspath name="ARGS_FILE" />
+    <method v="2">
+      <option name="Gradle.BeforeRunTask" enabled="true" tasks="classes prepareClientRun" externalProjectPath="$PROJECT_DIR$" vmOptions="" scriptParameters="--console=plain" />
+    </method>
+  </configuration>
+</component>

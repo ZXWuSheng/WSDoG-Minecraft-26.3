@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wsdog:block/devourer_trophy",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "wsdog:block/devourer_trophy",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wsdog:block/devourer_trophy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wsdog:block/devourer_trophy",
+      "y": 270
+    }
+  }
+}

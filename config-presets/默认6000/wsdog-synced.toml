@@ -1,0 +1,55 @@
+#Chance per credited Ender Dragon defeat; one reusable summon, delivered to the killer.
+# Default: 0.25
+# Range: 0.0 ~ 1.0
+dragonSummonDropChance = 0.25
+
+[boss]
+	#Real single-player health. Default endgame preset targets 100+ HP characters; multiplayer scales this value.
+	# Default: 6000.0
+	# Range: 40.0 ~ 100000.0
+	health = 6000.0
+	#Number of body segments, excluding head and tail.
+	# Default: 24
+	# Range: 2 ~ 48
+	bodySegments = 24
+	# Default: 100.0
+	# Range: 0.0 ~ 1000.0
+	headContactDamage = 100.0
+	# Default: 20.0
+	# Range: 0.0 ~ 1000.0
+	bodyContactDamage = 20.0
+	#Phase-one direct damage before difficulty and player defenses.
+	# Default: 40.0
+	# Range: 0.0 ~ 1000.0
+	fireballDamage = 40.0
+	#Phase-one beam damage; the large beam multiplies this by 1.75.
+	# Default: 60.0
+	# Range: 0.0 ~ 1000.0
+	laserDamage = 60.0
+	#Magic damage per 10 ticks for five seconds; no phase/challenge multiplier.
+	# Default: 6.0
+	# Range: 0.0 ~ 100.0
+	burnDamage = 6.0
+	#Base laser telegraph duration before phase/health multipliers.
+	# Default: 24
+	# Range: 12 ~ 120
+	laserWarningTicks = 24
+	#Actual beam density, shared by server damage and client rendering.
+	# Default: 0.25
+	# Range: 0.15 ~ 1.0
+	laserDensity = 0.25
+	#Ticks without a valid player anywhere in this dimension before retreating.
+	# Default: 200
+	# Range: 40 ~ 1200
+	abandonTicks = 200
+	#Grace period when combatants temporarily leave this dimension; attacks stop while waiting.
+	# Default: 1200
+	# Range: 200 ~ 6000
+	dimensionReturnTicks = 1200
+	#Custom challenge preset: faster attacks and 25% more damage. Not Infernum.
+	challenge = false
+	requireOpenSky = true
+	#Body damage received after other mods normalize attacks. Head and tail take full damage.
+	# Default: 0.4
+	# Range: 0.0 ~ 1.0
+	bodyDamageTaken = 0.4

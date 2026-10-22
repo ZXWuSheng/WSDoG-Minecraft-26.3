@@ -1,0 +1,51 @@
+.tools/
+.gradle/
+build/
+run/
+runs/
+.idea/
+.vscode/
+*.iml
+out/
+logs/
+crash-reports/
+
+# Build products and local environments; release JARs belong in GitHub Releases.
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.log
+*.jfr
+*.zip
+local.properties
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Local deliveries, research, extracted dependency sources and original audio.
+/交付/
+/参考资料/
+/com/
+/net/
+/art/audio/
+/art/qa/
+
+# Withdrawn model experiments remain available locally.
+/art/devourer-depth-*.bbmodel
+/art/devourer-preview.bbmodel
+/art/model-depth/*
+!/art/model-depth/baseline/
+/art/hud/devourer-bossbar.bbmodel
+/art/hud/draw-in-blockbench.js
+/art/hud/draw-devourer-v[234].js
+
+# Private signing material must never enter the source repository.
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore

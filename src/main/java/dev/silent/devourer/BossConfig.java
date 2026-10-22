@@ -1,0 +1,46 @@
+package dev.silent.devourer;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+public final class BossConfig {
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.DoubleValue HEALTH;
+    public static final ModConfigSpec.IntValue BODY_SEGMENTS;
+    public static final ModConfigSpec.DoubleValue HEAD_DAMAGE;
+    public static final ModConfigSpec.DoubleValue BODY_DAMAGE;
+    public static final ModConfigSpec.DoubleValue FIREBALL_DAMAGE;
+    public static final ModConfigSpec.DoubleValue LASER_DAMAGE;
+    public static final ModConfigSpec.DoubleValue BURN_DAMAGE;
+    public static final ModConfigSpec.DoubleValue BODY_DAMAGE_TAKEN;
+    public static final ModConfigSpec.DoubleValue ARMOR_WEAR_LIMIT;
+    public static final ModConfigSpec.IntValue LASER_WARNING_TICKS;
+    public static final ModConfigSpec.DoubleValue LASER_DENSITY;
+    public static final ModConfigSpec.IntValue ABANDON_TICKS;
+    public static final ModConfigSpec.IntValue DIMENSION_RETURN_TICKS;
+    public static final ModConfigSpec.BooleanValue CHALLENGE;
+    public static final ModConfigSpec.BooleanValue REQUIRE_OPEN_SKY;
+    public static final ModConfigSpec.DoubleValue DRAGON_DROP_CHANCE;
+    static {
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        b.push("boss");
+        HEALTH = b.comment("Real single-player health. Default endgame preset targets 100+ HP characters; multiplayer scales this value.").defineInRange("health", 6000.0, 40.0, 100000.0);
+        BODY_SEGMENTS = b.comment("Number of body segments, excluding head and tail.").defineInRange("bodySegments", 24, 2, 48);
+        HEAD_DAMAGE = b.defineInRange("headContactDamage", 100.0, 0.0, 1000.0);
+        BODY_DAMAGE = b.defineInRange("bodyContactDamage", 12.0, 0.0, 1000.0);
+        FIREBALL_DAMAGE = b.comment("Phase-one direct damage before difficulty and player defenses.").defineInRange("fireballDamage",40.0,0.0,1000.0);
+        LASER_DAMAGE = b.comment("Phase-one beam damage; the large beam multiplies this by 1.75.").defineInRange("laserDamage",60.0,0.0,1000.0);
+        BURN_DAMAGE = b.comment("Magic damage per 10 ticks for five seconds; no phase/challenge multiplier.").defineInRange("burnDamage",3.0,0.0,100.0);
+        BODY_DAMAGE_TAKEN = b.comment("Body damage received after other mods normalize attacks. Head and tail take full damage.").defineInRange("bodyDamageTaken",.4,0.0,1.0);
+        ARMOR_WEAR_LIMIT = b.comment("Maximum durability loss per armor piece from one boss hit, before Unbreaking. Does not change health damage.").defineInRange("armorWearLimit",2.0,0.0,20.0);
+        LASER_WARNING_TICKS = b.comment("Base laser telegraph duration before phase/health multipliers.").defineInRange("laserWarningTicks", 24, 12, 120);
+        LASER_DENSITY = b.comment("Actual beam density, shared by server damage and client rendering.").defineInRange("laserDensity", .25, .15, 1.0);
+        ABANDON_TICKS = b.comment("Ticks without a valid player anywhere in this dimension before retreating.").defineInRange("abandonTicks", 200, 40, 1200);
+        DIMENSION_RETURN_TICKS = b.comment("Grace period when combatants temporarily leave this dimension; attacks stop while waiting.").defineInRange("dimensionReturnTicks", 1200, 200, 6000);
+        CHALLENGE = b.comment("Custom challenge preset: faster attacks and 25% more damage. Not Infernum.").define("challenge", false);
+        REQUIRE_OPEN_SKY = b.define("requireOpenSky", true);
+        b.pop();
+        DRAGON_DROP_CHANCE = b.comment("Chance per credited Ender Dragon defeat; one reusable summon, delivered to the killer.").defineInRange("dragonSummonDropChance", .25, 0, 1);
+        SPEC = b.build();
+    }
+    private BossConfig() {}
+}

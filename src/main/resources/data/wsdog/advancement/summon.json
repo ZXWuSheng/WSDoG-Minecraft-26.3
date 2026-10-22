@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "minecraft:end/kill_dragon",
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "display": {
+    "description": {
+      "translate": "advancement.wsdog.summon.description"
+    },
+    "title": {
+      "translate": "advancement.wsdog.summon.title"
+    },
+    "icon": {
+      "id": "wsdog:cosmic_worm"
+    },
+    "announce_to_chat": true,
+    "show_toast": true,
+    "hidden": true,
+    "frame": "task"
+  }
+}

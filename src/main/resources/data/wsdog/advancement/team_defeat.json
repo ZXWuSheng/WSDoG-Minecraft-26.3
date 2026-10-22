@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "wsdog:defeat",
+  "requirements": [
+    [
+      "completed"
+    ]
+  ],
+  "display": {
+    "description": {
+      "translate": "advancement.wsdog.team_defeat.description"
+    },
+    "title": {
+      "translate": "advancement.wsdog.team_defeat.title"
+    },
+    "icon": {
+      "id": "wsdog:devourer_trophy"
+    },
+    "announce_to_chat": true,
+    "show_toast": true,
+    "hidden": false,
+    "frame": "challenge"
+  }
+}
