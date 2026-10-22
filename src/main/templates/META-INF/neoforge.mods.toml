@@ -36,7 +36,7 @@ Attack and effects reference: Yuruni / Devourer of Gods (DoG) 1.2.0, Minecraft 1
 https://www.curseforge.com/minecraft/mc-mods/dog
 Optional music: DM DOKURO — Scourge of the Universe / Universal Collapse. Original sound effects: Calamity Team.
 https://github.com/CalamityTeam/CalamityModMusicPublic
-HUD artwork and runtime effects were created for this project. The summon icon was supplied by ZX_Wu_Sheng; its upstream artist and license remain unconfirmed. Complete asset provenance and modifications are recorded in META-INF/THIRD_PARTY_NOTICES.md inside the JAR. This is an independent fan project, not an official Calamity release.
+UI artwork, boss-bar artwork and runtime visual effects are original work by ZX_Wu_Sheng / the WSDoG project. The summon icon is an original Calamity Mod asset, credited to Calamity Team and supplied by ZX_Wu_Sheng for use here. Complete asset provenance and modifications are recorded in META-INF/THIRD_PARTY_NOTICES.md inside the JAR. This is an independent fan project, not an official Calamity release.
 '''
 
 [[dependencies.${mod_id}]]

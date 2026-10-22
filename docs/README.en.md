@@ -143,6 +143,8 @@ Project author: **ZX_Wu_Sheng**. WSDoG is an independent fan project, not an off
 | [Devourer of Gods / DoG](https://www.curseforge.com/minecraft/mc-mods/dog) | **Yuruni**: attack behavior, summon choreography and effects timing, reference 1.2.0 / 1.21.1 NeoForge hotfix1; its code and artwork are not included |
 | [Calamity Music](https://github.com/CalamityTeam/CalamityModMusicPublic) | **DM DOKURO**: Scourge of the Universe / Universal Collapse, for the separate optional local audio pack |
 
-HUD artwork and runtime effects were created for this project. The summon icon was supplied by the author; its upstream artist and license remain unconfirmed, and it is not claimed as original. The approved model retains the original 99 cubes; withdrawn layered-model experiments are not shipped.
+**Original project work: the UI artwork, boss-bar artwork and runtime visual effects were created by ZX_Wu_Sheng / the WSDoG project.** The encounter and presentation references above do not mean that their UI or effects assets were reused.
+
+**Original Calamity asset: the summon icon is an existing icon from Terraria's Calamity Mod, credited to Calamity Team.** The project author supplied that original image for use here. Boss models and their shared texture are credited separately in the table above. The approved model retains the original 99 cubes; withdrawn layered-model experiments are not shipped.
 
 Original project material is [All Rights Reserved](../LICENSE). Third-party assets retain their own licenses. See [complete attribution, hashes and modification history](../THIRD_PARTY_NOTICES.md), and the [NeoForge template license](../TEMPLATE_LICENSE.txt).

@@ -143,6 +143,8 @@ Linux/macOS 使用 `./gradlew test build` 和 `./gradlew runClient`。构建产�
 | [Devourer of Gods / DoG](https://www.curseforge.com/minecraft/mc-mods/dog) | **Yuruni**：攻击、召唤仪式和特效节奏参考，参考版本 1.2.0 / 1.21.1 NeoForge hotfix1；未附带其代码和美术资源 |
 | [Calamity Music](https://github.com/CalamityTeam/CalamityModMusicPublic) | **DM DOKURO**：《Scourge of the Universe》《Universal Collapse》，用于独立的可选本地音频包 |
 
-血条美术和运行时特效为本项目制作；召唤物图标由作者提供，上游画师与许可尚未确认，未声称它是原创。当前模型保留已确认的原始 99 个块，已撤回的分层改模不参与发行。
+**本项目原创：UI 绘制、血条美术与运行时视觉特效，由 ZX_Wu_Sheng / WSDoG 项目制作。** 上述战斗与演出参考不代表使用了参考 Mod 的 UI 或特效素材。
+
+**原作素材：召唤物图标采用《泰拉瑞亚》灾厄 Mod 自带图标，来源为 Calamity Team。** 作者提供该原图用于本项目，图标本身归原作素材署名。Boss 模型与共用贴图的来源另见上表；当前保留已确认的原始 99 个块，已撤回的分层改模不参与发行。
 
 项目原创部分采用 [All Rights Reserved](LICENSE)；第三方资产保持各自许可，不受该声明替代。详见 [完整来源、校验和与改编记录](THIRD_PARTY_NOTICES.md)，NeoForge 模板许可见 [TEMPLATE_LICENSE.txt](TEMPLATE_LICENSE.txt)。
