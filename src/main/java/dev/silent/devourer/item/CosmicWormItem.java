@@ -20,13 +20,12 @@ public final class CosmicWormItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (level instanceof ServerLevel server) {
-            String error = DevourerEntity.trySummon(server, player);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            String error = dev.silent.devourer.menu.DifficultyMenu.open(serverPlayer, hand);
             if (error != null) {
                 player.sendOverlayMessage(Component.translatable(error));
                 return InteractionResult.FAIL;
             }
-            player.getCooldowns().addCooldown(player.getItemInHand(hand), 40);
         }
         return InteractionResult.SUCCESS;
     }

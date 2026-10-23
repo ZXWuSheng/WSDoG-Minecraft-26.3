@@ -85,8 +85,8 @@ public final class CosmicHazard extends Entity {
                 if (!player.isAlive() || player.isSpectator() || player.isCreative()) continue;
                 AABB target = player.getBoundingBox().inflate(2.7);
                 if (!target.contains(position()) && target.clip(position(), position().add(motion)).isEmpty()) continue;
-                if (player.hurtServer(server, damageSources().mobAttack(owner), owner.attackDamage(dev.silent.devourer.BossConfig.FIREBALL_DAMAGE.get().floatValue()))) {
-                    player.addEffect(new MobEffectInstance(DevourerMod.GODSLAYER_BURN, 100, 0));
+                if (player.hurtServer(server, damageSources().mobAttack(owner), owner.attackDamage(owner.stats().fireball()))) {
+                    dev.silent.devourer.GodslayerBurn.apply(player, owner.stats().burn());
                     server.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 8, .3, .3, .3, .02);
                     spawn(owner, BURST, position(), Vec3.ZERO, 20); discard(); return;
                 }
@@ -98,7 +98,7 @@ public final class CosmicHazard extends Entity {
             owner.holdChunk(server, previous.add(direction()));
             setPos(previous.add(direction()));
             Vec3 trailingEnd = previous.subtract(direction().normalize().scale(LASER_LENGTH));
-            owner.laserContact(server, trailingEnd, position(), LASER_RADIUS, owner.attackDamage(dev.silent.devourer.BossConfig.LASER_DAMAGE.get().floatValue()));
+            owner.laserContact(server, trailingEnd, position(), LASER_RADIUS, owner.attackDamage(owner.stats().laser()));
         }
     }
 }

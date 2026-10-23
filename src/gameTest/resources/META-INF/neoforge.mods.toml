@@ -8,6 +8,6 @@ displayName="Devourer development tests"
 [[dependencies.devourer_tests]]
 modId="wsdog"
 type="required"
-versionRange="[0.3.0beta]"
+versionRange="[${mod_version}]"
 ordering="AFTER"
 side="BOTH"

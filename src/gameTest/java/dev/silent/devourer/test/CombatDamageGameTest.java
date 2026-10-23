@@ -45,7 +45,10 @@ final class CombatDamageGameTest {
                                 p.removeAllEffects();p.getAttribute(Attributes.ARMOR).setBaseValue(defense==0?0:defense==1?10:defense==4?40:20);
                                 if(defense==3)p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,1000,0));
                                 String profile=new String[]{"armor20_prot4","armor30_prot4","armor40_prot4","armor40_prot4_res1","armor60_prot4"}[defense];
-                                float[] attacks={BossConfig.HEAD_DAMAGE.get().floatValue(),BossConfig.BODY_DAMAGE.get().floatValue(),BossConfig.FIREBALL_DAMAGE.get().floatValue(),BossConfig.LASER_DAMAGE.get().floatValue(),BossConfig.LASER_DAMAGE.get().floatValue()*1.75F};
+                                // Each matrix entry represents a newly selected Hard encounter.
+                                // Active bosses now deliberately ignore later config changes.
+                                var selectedStats=BossDifficulty.HARD.snapshot();
+                                float[] attacks={selectedStats.head(),selectedStats.body(),selectedStats.fireball(),selectedStats.laser(),selectedStats.laser()*1.75F};
                                 String[] names={"head","body","fireball","laser","big_laser"};
                                 for(int i=0;i<attacks.length;i++) {
                                     for(var slot:slots)p.getItemBySlot(slot).setDamageValue(0);

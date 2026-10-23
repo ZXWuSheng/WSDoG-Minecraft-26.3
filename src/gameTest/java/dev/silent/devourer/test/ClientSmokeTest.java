@@ -31,6 +31,7 @@ public final class ClientSmokeTest {
         // QA is always silent; this instance has its own options.txt.
         mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0D);
         mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(0D);
+        if(Boolean.getBoolean("devourer.qaDifficulty")){DifficultySmokeTest.tick(mc);return;}
         if(Boolean.getBoolean("devourer.qaSurvival")){SurvivalCombatTest.tick(mc);return;}
         if(Boolean.getBoolean("devourer.qaRemote")){RemoteSmokeTest.tick(mc);return;}
         if(Boolean.getBoolean("devourer.qaArrows")){ArrowHitboxSmokeTest.tick(mc);return;}

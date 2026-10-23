@@ -9,6 +9,10 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 @EventBusSubscriber(modid = DevourerMod.ID, value = Dist.CLIENT)
 public final class DevourerClient {
     @SubscribeEvent
+    public static void registerScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+        event.register(DevourerMod.DIFFICULTY_MENU.get(), DifficultyScreen::new);
+    }
+    @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(DevourerMod.BOSS.get(), DevourerRenderer::new);
         event.registerEntityRenderer(DevourerMod.SEGMENT.get(), DevourerRenderer::new);

@@ -74,7 +74,7 @@ public final class LaserVolleyEntity extends Entity implements IEntityWithComple
             }
             for (Beam beam : groups.get(group)) {
                 Vec3 from = position().add(beam.origin()), to = from.add(direction(beam).scale(beam.length()));
-                owner.laserContact(level, from, to, .5 + beam.radius(), owner.attackDamage(dev.silent.devourer.BossConfig.LASER_DAMAGE.get().floatValue() * (beam.big() ? 1.75F : 1)));
+                owner.laserContact(level, from, to, .5 + beam.radius(), owner.attackDamage(owner.stats().laser() * (beam.big() ? 1.75F : 1)));
             }
         }
     }

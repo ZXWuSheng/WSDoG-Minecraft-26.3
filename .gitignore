@@ -42,6 +42,8 @@ Thumbs.db
 /art/hud/devourer-bossbar.bbmodel
 /art/hud/draw-in-blockbench.js
 /art/hud/draw-devourer-v[234].js
+/art/archive/withdrawn-models/
+/art/archive/hud/
 
 # Private signing material must never enter the source repository.
 *.key

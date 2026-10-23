@@ -45,6 +45,7 @@ public final class DevourerGameTests {
             System.out.println("WSDOG_SHADER_QA production_render_validation=true (Iris #3374)");
         }
         FUNCTIONS.register("base_lifecycle", () -> DevourerGameTests::lifecycle);
+        FUNCTIONS.register("difficulty", () -> DifficultyGameTest::run);
         FUNCTIONS.register("dash_tracks", () -> DashTrackGameTest::run);
         FUNCTIONS.register("large_hitboxes", () -> ArrowHitboxGameTest::run);
         FUNCTIONS.register("combat_damage", () -> CombatDamageGameTest::run);
@@ -57,6 +58,11 @@ public final class DevourerGameTests {
     }
     private static void register(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(DevourerMod.id("test_environment"), new TestEnvironmentDefinition.SetDifficulty(Difficulty.NORMAL));
+        if (Boolean.getBoolean("devourer.qaDifficulty")) {
+            event.registerTest(DevourerMod.id("difficulty"), new FunctionGameTestInstance(
+                    ResourceKey.create(Registries.TEST_FUNCTION, DevourerMod.id("difficulty")), new TestData<>(env, DevourerMod.id("empty"), 1600, 0, true)));
+            return;
+        }
         if(Boolean.getBoolean("devourer.qaEquipment")) {
             event.registerTest(DevourerMod.id("equipment_combat"),new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION,DevourerMod.id("equipment_combat")),new TestData<>(env,DevourerMod.id("empty"),400,0,true)));

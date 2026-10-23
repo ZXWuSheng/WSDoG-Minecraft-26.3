@@ -16,6 +16,10 @@ public final class SummoningRitual extends Entity {
     private static final EntityDataAccessor<Integer> AGE=SynchedEntityData.defineId(SummoningRitual.class,EntityDataSerializers.INT);
     private int absent;
     private boolean held;
+    private BossDifficulty difficulty = BossDifficulty.NORMAL;
+    private BossDifficulty.Stats stats = BossDifficulty.NORMAL.snapshot();
+    public void configureDifficulty(BossDifficulty tier, BossDifficulty.Stats values) { difficulty = tier; stats = values; }
+    public BossDifficulty difficulty() { return difficulty; }
     public SummoningRitual(EntityType<? extends SummoningRitual> type,Level level){super(type,level);noPhysics=true;setNoGravity(true);}
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){b.define(AGE,0);}
     @Override protected void readAdditionalSaveData(ValueInput in){}
@@ -40,7 +44,7 @@ public final class SummoningRitual extends Entity {
         if(t==360)playSound(BossSounds.RIFT_OPEN.get(),2,.9F);
         if(t>=ARRIVAL){
             // Release this ticket before the new head can claim the same chunk.
-            release();DevourerEntity.arriveFromRitual(s,player,position());discard();
+            release();DevourerEntity.arriveFromRitual(s,player,position(),difficulty,stats);discard();
         }
     }
 }

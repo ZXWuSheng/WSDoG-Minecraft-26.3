@@ -13,16 +13,16 @@ description='''
 WSDoG adds the Devourer of Gods as a standalone endgame Easter egg boss, inspired by Terraria's Calamity Mod. Face a colossal armored worm with 24 body segments, two combat phases, spatial rifts and laser formations.
 
 SUMMONING
-Each player-credited Ender Dragon defeat, including respawned dragons, has a 25 percent chance to award one reusable Devourer of Gods Summon. It goes directly into the killer's inventory, or drops at their feet if full. Use it outdoors in the End to start a 410-tick ritual (about 20.5 seconds). No crafting recipe or other boss prerequisite is required. Only one ritual or Devourer can be active per dimension.
+Each player-credited Ender Dragon defeat, including respawned dragons, has a 25 percent chance to award one reusable Devourer of Gods Summon. It goes directly into the killer's inventory, or drops at their feet if full. Use it outdoors in the End, select Normal / Standard / Hard / Inferno, then confirm to start a 410-tick ritual (about 20.5 seconds). No crafting recipe or other boss prerequisite is required. Only one ritual or Devourer can be active per dimension.
 
 THE ENCOUNTER
-Dodge charges with a 1.75-second route warning, fireballs, four laser formations and rift ambushes. The boss enters phase two at 65 percent health and intensifies its assault below 25 percent. Head and tail take full damage; armored body segments take 40 percent. Default solo health is 6000, with multiplayer scaling; this encounter targets endgame characters with 100 or more health. Health and damage are configurable.
+Dodge charges with a 1.75-second route warning, fireballs, four laser formations and rift ambushes. The boss enters phase two at 65 percent health and intensifies its assault below 25 percent. Head and tail take full damage. Body damage received is 20 / 30 / 40 / 40 percent across the four tiers, with shared health and hit cooldowns. Default solo HP is 1000 / 2000 / 6000 / 12000. Normal restores the vanilla-equipment baseline; Hard and Inferno target upgraded endgame gear and use configurable stats. Multiplayer increases health.
 
 PRESENTATION AND REWARD
 A cyan-to-purple animated boss bar, hit afterimages, gradient dialogue, rift effects and battle atmosphere accompany the encounter. Environment effects do not change world time. Low-flash and atmosphere controls are available. Defeating the boss awards one trophy that can be placed or worn on the head. No weapons or ingots drop.
 
 INSTALLATION AND AUDIO
-Requires Minecraft Java 26.3 and NeoForge 26.3.0.92 on both client and server. No additional animation or effects library is required. WSEE, WSET and TEA are optional equipment mods, not prerequisites. Boss music uses Hostile Creatures and Master volume, supports true single-player pause/resume and crossfades between phases. Original Calamity audio is supplied separately through an optional local resource pack; it is not embedded in this JAR. Without that pack, Minecraft sound fallbacks are used.
+Requires Minecraft Java 26.3 and NeoForge 26.3.0.92 or later on both client and server. No additional animation or effects library is required. WSEE, WSET and TEA are optional equipment mods, not prerequisites. Boss music uses Hostile Creatures and Master volume, supports true single-player pause/resume and crossfades between phases. Original Calamity audio is supplied separately through an optional local resource pack; it is not embedded in this JAR. Without that pack, Minecraft sound fallbacks are used.
 
 AUTHOR, REFERENCES AND ASSETS
 Project author: ZX_Wu_Sheng.
@@ -42,7 +42,7 @@ UI artwork, boss-bar artwork and runtime visual effects are original work by ZX_
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
-versionRange="[${neo_version}]"
+versionRange="[${neo_version},)"
 ordering="NONE"
 side="BOTH"
 

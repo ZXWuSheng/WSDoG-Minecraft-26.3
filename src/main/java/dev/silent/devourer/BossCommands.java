@@ -17,7 +17,18 @@ public final class BossCommands {
                 String error = DevourerEntity.trySummon(c.getSource().getLevel(), c.getSource().getPlayerOrException());
                 if (error != null) { c.getSource().sendFailure(Component.translatable(error)); return 0; }
                 c.getSource().sendSuccess(() -> Component.translatable("command.wsdog.summoned"), true); return 1;
-            }))
+            }).then(Commands.argument("difficulty", com.mojang.brigadier.arguments.StringArgumentType.word())
+                    .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                            java.util.Arrays.stream(BossDifficulty.values()).map(t -> t.key), builder))
+                    .executes(c -> {
+                        String key = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "difficulty");
+                        var tier = java.util.Arrays.stream(BossDifficulty.values()).filter(t -> t.key.equals(key)).findFirst();
+                        if (tier.isEmpty()) { c.getSource().sendFailure(Component.translatable("screen.wsdog.subtitle")); return 0; }
+                        String error = DevourerEntity.trySummon(c.getSource().getLevel(), c.getSource().getPlayerOrException(), tier.get(), tier.get().snapshot());
+                        if (error != null) { c.getSource().sendFailure(Component.translatable(error)); return 0; }
+                        c.getSource().sendSuccess(() -> Component.translatable("message.wsdog.difficulty_selected", Component.translatable(tier.get().translation())), true);
+                        return 1;
+                    })))
             .then(Commands.literal("clear").executes(c -> {
                 var entities = new ArrayList<Entity>();
                 for (var e : c.getSource().getLevel().getAllEntities())
@@ -31,6 +42,7 @@ public final class BossCommands {
                 for (var e : c.getSource().getLevel().getAllEntities()) if (e instanceof DevourerEntity boss) {
                     count++;
                     c.getSource().sendSuccess(() -> Component.literal("stage=" + boss.stage() + " phase=" + boss.phase()
+                        + " difficulty=" + boss.difficulty().key
                         + " tick=" + boss.phaseTicks() + " hp=" + boss.battleHealth() + "/" + boss.battleMaxHealth()
                         + " parts=" + boss.segments().size() + " hazards=" + boss.hazards().size()), false);
                 }

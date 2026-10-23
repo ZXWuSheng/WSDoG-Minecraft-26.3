@@ -28,7 +28,7 @@ public final class ReferenceFight {
     private int warningTicks, warningDuration, dashTicks;
     public ReferenceFight(DevourerEntity boss) { this.boss = boss; }
     private float health() { return boss.getHealth() / boss.getMaxHealth(); }
-    private double tempo() { return (health() <= .30 ? .75 : 1) * (boss.phaseTwo() ? .8 : 1) * (BossConfig.CHALLENGE.get() ? .85 : 1); }
+    private double tempo() { return (health() <= .30 ? .75 : 1) * (boss.phaseTwo() ? .8 : 1) * boss.stats().tempo(); }
     public double speed(double base) {
         double multiplier = 1;
         for (double threshold : new double[]{.92,.84,.76,.68}) if (health() <= threshold) multiplier += .15;

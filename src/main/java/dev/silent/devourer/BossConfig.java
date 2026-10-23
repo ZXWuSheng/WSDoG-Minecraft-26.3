@@ -23,7 +23,7 @@ public final class BossConfig {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.push("boss");
-        HEALTH = b.comment("Real single-player health. Default endgame preset targets 100+ HP characters; multiplayer scales this value.").defineInRange("health", 6000.0, 40.0, 100000.0);
+        HEALTH = b.comment("Hard-tier real solo health; Inferno uses twice this. Normal/Standard keep fixed vanilla-friendly presets. Multiplayer scales each tier.").defineInRange("health", 6000.0, 40.0, 100000.0);
         BODY_SEGMENTS = b.comment("Number of body segments, excluding head and tail.").defineInRange("bodySegments", 24, 2, 48);
         HEAD_DAMAGE = b.defineInRange("headContactDamage", 100.0, 0.0, 1000.0);
         BODY_DAMAGE = b.defineInRange("bodyContactDamage", 12.0, 0.0, 1000.0);
@@ -36,7 +36,7 @@ public final class BossConfig {
         LASER_DENSITY = b.comment("Actual beam density, shared by server damage and client rendering.").defineInRange("laserDensity", .25, .15, 1.0);
         ABANDON_TICKS = b.comment("Ticks without a valid player anywhere in this dimension before retreating.").defineInRange("abandonTicks", 200, 40, 1200);
         DIMENSION_RETURN_TICKS = b.comment("Grace period when combatants temporarily leave this dimension; attacks stop while waiting.").defineInRange("dimensionReturnTicks", 1200, 200, 6000);
-        CHALLENGE = b.comment("Custom challenge preset: faster attacks and 25% more damage. Not Infernum.").define("challenge", false);
+        CHALLENGE = b.comment("Optional Hard-tier boost: 25% more direct damage and 0.85 attack intervals. Inferno already includes this once. Normal/Standard ignore it. Not the Terraria Infernum addon.").define("challenge", false);
         REQUIRE_OPEN_SKY = b.define("requireOpenSky", true);
         b.pop();
         DRAGON_DROP_CHANCE = b.comment("Chance per credited Ender Dragon defeat; one reusable summon, delivered to the killer.").defineInRange("dragonSummonDropChance", .25, 0, 1);

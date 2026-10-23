@@ -41,6 +41,7 @@ neoForge {
             systemProperty 'devourer.qaShort', (project.findProperty('qaShort') ?: 'false').toString()
             systemProperty 'devourer.qaCinematic', (project.findProperty('qaCinematic') ?: 'false').toString()
             systemProperty 'devourer.qaHud', (project.findProperty('qaHud') ?: 'false').toString()
+            systemProperty 'devourer.qaDifficulty', (project.findProperty('qaDifficulty') ?: 'false').toString()
             systemProperty 'devourer.qaSurvival', (project.findProperty('qaSurvival') ?: 'false').toString()
             systemProperty 'devourer.qaAttempt', (project.findProperty('qaAttempt') ?: '1').toString()
             systemProperty 'devourer.qaDash', (project.findProperty('qaDash') ?: 'false').toString()
@@ -65,6 +66,7 @@ neoForge {
             ideName = 'Minecraft Game Tests'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'devourer.qaBalance', (project.findProperty('qaBalance') ?: 'false').toString()
+            systemProperty 'devourer.qaDifficulty', (project.findProperty('qaDifficulty') ?: 'false').toString()
             systemProperty 'devourer.qaHealth', (project.findProperty('qaHealth') ?: 'false').toString()
             systemProperty 'devourer.qaInterop', (project.findProperty('qaInterop') ?: 'false').toString()
             systemProperty 'devourer.qaEquipment', (project.findProperty('qaEquipment') ?: 'false').toString()
@@ -101,6 +103,11 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.withType(Jar).configureEach { includeEmptyDirs = false }
 
 processResources { from('THIRD_PARTY_NOTICES.md') { into 'META-INF' } }
+processGameTestResources {
+    def qaModVersion = project.mod_version
+    inputs.property('mod_version', qaModVersion)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(mod_version: qaModVersion) }
+}
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     filteringCharset = 'UTF-8'

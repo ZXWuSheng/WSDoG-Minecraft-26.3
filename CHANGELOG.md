@@ -1,5 +1,27 @@
 # 更新日志 / Changelog
 
+## 0.3.1-beta — 2026-10-23
+
+- NeoForge 运行依赖放宽为 26.3.0.92 及以上，Minecraft 仍限 26.3；编译基线保持 .92。本次范围调整按用户要求不运行测试。
+- Allow NeoForge 26.3.0.92 or later while keeping Minecraft fixed at 26.3 and the build baseline at .92. No tests were run for this dependency-range update, as requested.
+- 修复头像裂隙偏右：移除贴图内的静态裂隙，将光晕居中；两侧独立电弧保持左右对称，加入锯齿路径跳动、分叉和游走亮点。低闪光模式保留静态细电弧。
+- 测试工具的版本依赖改为由工程版本生成，避免版本升级后仍锁定旧包。
+- 标题与顶部装甲、操作按钮与底部尖刺分别预留安全间距；小尺寸布局收起副标题和档位简介，保留核心数值和操作。
+- Replace off-centre baked rifts with centred, mirrored lightning meshes: animated jagged paths, forks and travelling highlights. Low-flash mode keeps static fine arcs.
+- Generate the QA harness dependency from the project version so version bumps do not leave a stale test dependency.
+- Reserve safe header/footer space around the armour; compact layouts hide the subtitle and tier description while retaining combat values and actions.
+
+- 难度界面修订：弃用面具图标，使用已确认的原创神吞血条头部与逐档增强的裂隙；按独立区域排布图标、文字和按钮，修复小尺寸下图标／光晕挤入名称的问题。
+- 四个难度头像按用户要求竖向摆放、张口朝上；保留独立的青紫裂隙和选择动效。
+- Orient all four difficulty portraits upright with jaws facing upward, retaining cyan/purple rifts and selection animation.
+- Revise difficulty portraits using the approved original HUD head and tiered rifts; reserve separate layout areas to prevent icon/glow and label overlap at smaller GUI sizes.
+- 新增召唤前【正常】【普通】【困难】【炼狱】选择；正常档恢复原版装备的早期 1000 HP 数值，困难保留已有终局配置。
+- 使用 MCP Blockbench 绘制原创青紫装甲界面，加入渐变文字、框体流光、晶核呼吸、选择淡化和低闪光支持。
+- 使用服务端数值快照，保留 410 tick 准备仪式；校验菜单归属、物品、玩家和维度，修复同 tick 确认的重复召唤边界。
+- Add four per-encounter difficulties with the original vanilla-friendly 1000 HP Normal baseline and configurable endgame tiers.
+- Draw original selector assets through MCP Blockbench, with cyan/purple animation and reduced-flash support.
+- Validate server-side selection and preserve the ritual; prevent duplicate encounters from same-tick confirmations.
+
 ## 0.3.0beta — 2026-10-22
 
 ### 中文
@@ -20,5 +42,5 @@
 - Add the project repository, Chinese and English READMEs, provenance, build instructions and explicit validation limits, with GPG-signed commits.
 - Verify startup and graceful shutdown with only Minecraft, NeoForge and WSDoG. A complete automated survival victory has not been validated.
 
-历史过程见根目录各版本验证记录。旧文档中的数值不覆盖本版本默认值。
-Versioned validation reports at the repository root retain development history; their older values do not override the current defaults.
+历史过程见 `docs/validation/` 各版本验证记录。旧文档中的数值不覆盖本版本默认值。
+Versioned reports in `docs/validation/` retain development history; their older values do not override the current defaults.

@@ -2,7 +2,7 @@
 // Existing elements are copied unchanged from the baseline; this is additive only.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 if(!process.argv.includes('--experimental-relief'))throw Error('The relief model was withdrawn by the user. Runtime uses the original model. Pass --experimental-relief only when deliberately revisiting the archived experiment.');
-const root=path.resolve(__dirname,'..'),art=JSON.parse(fs.readFileSync(path.join(root,'art/devourer-depth-v3.bbmodel'),'utf8'));
+const root=path.resolve(__dirname,'..'),art=JSON.parse(fs.readFileSync(path.join(root,'art/archive/withdrawn-models/devourer-depth-v3.bbmodel'),'utf8'));
 const baseline=path.join(root,'art/model-depth/baseline'),destination=path.join(root,'src/main/resources/assets/wsdog/models/item');
 const results=[];
 for(const [part,dz] of [['head',0],['jaw_left',0],['jaw_right',0],['body',20],['tail',40]]){

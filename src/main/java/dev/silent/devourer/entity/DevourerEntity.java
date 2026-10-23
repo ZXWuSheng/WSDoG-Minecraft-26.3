@@ -1,6 +1,7 @@
 package dev.silent.devourer.entity;
 
 import dev.silent.devourer.BossConfig;
+import dev.silent.devourer.BossDifficulty;
 import dev.silent.devourer.BossDimensions;
 import dev.silent.devourer.BossProgress;
 import dev.silent.devourer.BossSounds;
@@ -41,6 +42,8 @@ public final class DevourerEntity extends Monster {
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.INT);
     public static final double SEGMENT_SPACING = BossDimensions.SPACING;
     private static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DIFFICULTY = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.INT);
+    private BossDifficulty.Stats encounterStats = BossDifficulty.HARD.snapshot();
     private static final EntityDataAccessor<Integer> CHARGE_TELL = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TRANSITION_STEP = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> COLLAPSE_MUSIC = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.BOOLEAN);
@@ -100,6 +103,7 @@ public final class DevourerEntity extends Monster {
         super.defineSynchedData(builder);
         builder.define(PHASE, Phase.ARRIVING.ordinal());
         builder.define(STAGE, 1);
+        builder.define(DIFFICULTY, BossDifficulty.HARD.ordinal());
         builder.define(CHARGE_TELL, 0); builder.define(TRANSITION_STEP, 0); builder.define(COLLAPSE_MUSIC, false);
         builder.define(VORTEX_X, 0F); builder.define(VORTEX_Y, 0F); builder.define(VORTEX_Z, 0F);
         builder.define(QUOTE, 0); builder.define(QUOTE_SEQUENCE, 0);builder.define(QUOTE_AGE,200);
@@ -115,7 +119,13 @@ public final class DevourerEntity extends Monster {
     public float battleHealth() { return getHealth(); }
     public float battleMaxHealth() { return getMaxHealth(); }
     public float currentPartDamageMultiplier() { return partDamageMultiplier; }
-    public float attackDamage(float base) { return base * (phaseTwo() ? 1.5F : 1) * (BossConfig.CHALLENGE.get() ? 1.25F : 1); }
+    public BossDifficulty difficulty() { return BossDifficulty.byId(entityData.get(DIFFICULTY)); }
+    public BossDifficulty.Stats stats() { return encounterStats; }
+    public void configureDifficulty(BossDifficulty tier, BossDifficulty.Stats stats) {
+        if (initialized) throw new IllegalStateException("An active encounter cannot change difficulty");
+        entityData.set(DIFFICULTY, tier.ordinal()); encounterStats = stats;
+    }
+    public float attackDamage(float base) { return base * (phaseTwo() ? 1.5F : 1); }
     public boolean phaseTwo() { return stage() > 1; }
     public int musicStage() { return entityData.get(COLLAPSE_MUSIC) || phaseTwo() ? 2 : 1; }
     public int quote() { return entityData.get(QUOTE); }
@@ -158,13 +168,17 @@ public final class DevourerEntity extends Monster {
     @Override public void checkDespawn() { }
 
     public static String trySummon(ServerLevel level, Player player) {
-        return summon(level,player,true);
+        return trySummon(level, player, BossDifficulty.NORMAL, BossDifficulty.NORMAL.snapshot());
+    }
+    public static String trySummon(ServerLevel level, Player player, BossDifficulty tier, BossDifficulty.Stats stats) {
+        return summon(level, player, true, tier, stats);
     }
     /** Bypasses only the ritual for automated combat fixtures. */
     public static String trySummonImmediately(ServerLevel level, Player player) {
-        return summon(level,player,false);
+        return summon(level,player,false,BossDifficulty.HARD,BossDifficulty.HARD.snapshot());
     }
-    private static String summon(ServerLevel level, Player player, boolean ritual) {
+    public static String summonError(ServerLevel level, Player player) {
+        if (player.level() != level) return "message.wsdog.invalid_player";
         if (player.isSpectator() || !player.isAlive()) return "message.wsdog.invalid_player";
         if (level.getDifficulty() == Difficulty.PEACEFUL) return "message.wsdog.peaceful";
         if (level.dimension() != Level.END) return "message.wsdog.dimension";
@@ -174,11 +188,18 @@ public final class DevourerEntity extends Monster {
             if (!level.getWorldBorder().isWithinBounds(BlockPos.containing(player.position().add(x * margin, 0, z * margin))))
                 return "message.wsdog.border";
         }
+        if (dev.silent.devourer.BossEvents.hasEncounter(level)) return "message.wsdog.already_present";
         for (Entity entity : level.getAllEntities()) {
             if ((entity instanceof DevourerEntity || entity instanceof SummoningRitual) && !entity.isRemoved()) return "message.wsdog.already_present";
         }
+        return null;
+    }
+    private static String summon(ServerLevel level, Player player, boolean ritual, BossDifficulty tier, BossDifficulty.Stats stats) {
+        String error = summonError(level, player);
+        if (error != null) return error;
         if(ritual) {
             var effect=new SummoningRitual(DevourerMod.RITUAL.get(),level);
+            effect.configureDifficulty(tier, stats);
             effect.setPos(player.position());
             if(!level.addFreshEntity(effect))return "message.wsdog.spawn_failed";
             effect.prepare();
@@ -191,6 +212,7 @@ public final class DevourerEntity extends Monster {
         position = new Vec3(position.x, Mth.clamp(position.y, level.getMinY() + 8, level.getMaxY() - 8), position.z);
         if (!level.getWorldBorder().isWithinBounds(BlockPos.containing(position))) return "message.wsdog.border";
         DevourerEntity boss = new DevourerEntity(DevourerMod.BOSS.get(), level);
+        boss.configureDifficulty(tier, stats);
         boss.setPos(position);
         boss.arenaCenter = player.position();
         boss.velocity = direction.scale(-0.3);
@@ -198,15 +220,17 @@ public final class DevourerEntity extends Monster {
         boss.setTarget(player);
         boss.holdChunk(level,position);
         if (!level.addFreshEntity(boss)) return "message.wsdog.spawn_failed";
+        dev.silent.devourer.BossEvents.track(boss);
         if (player instanceof ServerPlayer serverPlayer) BossProgress.award(serverPlayer, "summon");
         boss.playSound(BossSounds.SPAWN.get(), 2, 1F);
         return null;
     }
-    public static void arriveFromRitual(ServerLevel level, Player player, Vec3 anchor) {
+    public static void arriveFromRitual(ServerLevel level, Player player, Vec3 anchor, BossDifficulty tier, BossDifficulty.Stats stats) {
         double height=Math.min(90,Math.max(16,level.getMaxY()-16-anchor.y));
         Vec3 direction=SummoningRitual.SKY_DIRECTION;
         Vec3 spawn=anchor.add(direction.scale(height/direction.y));
         DevourerEntity head=new DevourerEntity(DevourerMod.BOSS.get(),level);
+        head.configureDifficulty(tier, stats);
         head.setPos(spawn);head.arenaCenter=player.position();head.motion(anchor.subtract(spawn).normalize().scale(.65));
         faceMovement(head,head.motion());head.setTarget(player);
         if(level.addFreshEntity(head)){head.holdChunk(level,spawn);head.announce(1);head.playSound(BossSounds.SPAWN.get(),2,1);}
@@ -279,7 +303,7 @@ public final class DevourerEntity extends Monster {
         updateSegments(server);
         if (isRemoved()) return;
         if (canContact()) {
-            sweptContact(server, previous, next, BossDimensions.HEAD_CONTACT, BossDimensions.HEAD_CONTACT, attackDamage(BossConfig.HEAD_DAMAGE.get().floatValue()));
+            sweptContact(server, previous, next, BossDimensions.HEAD_CONTACT, BossDimensions.HEAD_CONTACT, attackDamage(stats().head()));
         }
         if (tickCount % 100 == 0) lastContact.entrySet().removeIf(e -> tickCount - e.getValue() > 100);
     }
@@ -304,7 +328,7 @@ public final class DevourerEntity extends Monster {
         float healthFraction = getHealth() / getMaxHealth();
         long countPlayers = level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && p.distanceToSqr(arenaCenter) < 96 * 96).count();
         double scale = 1 + .6 * (Math.min(4, Math.max(1, countPlayers)) - 1);
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(BossConfig.HEALTH.get()*scale);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(stats().health()*scale);
         setHealth(getMaxHealth() * healthFraction);
         int count = BossConfig.BODY_SEGMENTS.get() + 1;
         holdChunk(level, position());
@@ -364,7 +388,7 @@ public final class DevourerEntity extends Monster {
             segment.setDeltaMovement(Vec3.ZERO);
             faceMovement(segment, ahead.subtract(position));
             if (canContact())
-                sweptContact(level, previous, position, BossDimensions.BODY_CONTACT, BossDimensions.BODY_CONTACT, attackDamage(BossConfig.BODY_DAMAGE.get().floatValue()));
+                sweptContact(level, previous, position, BossDimensions.BODY_CONTACT, BossDimensions.BODY_CONTACT, attackDamage(stats().body()));
         }
     }
     private void contact(ServerLevel level, AABB bounds, float damage) {
@@ -398,7 +422,7 @@ public final class DevourerEntity extends Monster {
         }
     }
     public boolean hurtPart(ServerLevel level, DamageSource source, float damage, boolean tail) {
-        return isAlive() && hurtWithPart(level,source,damage,tail?1:BossConfig.BODY_DAMAGE_TAKEN.get().floatValue(),true);
+        return isAlive() && hurtWithPart(level,source,damage,tail?1:stats().bodyTaken(),true);
     }
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         return hurtWithPart(level,source,damage,1,false);

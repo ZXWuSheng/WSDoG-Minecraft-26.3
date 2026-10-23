@@ -11,6 +11,11 @@ public final class BossEvents {
     private static final java.util.Set<dev.silent.devourer.entity.SummoningRitual> RITUALS = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
     public static void track(dev.silent.devourer.entity.SummoningRitual ritual) { RITUALS.add(ritual); }
     public static void track(DevourerEntity boss) { BATTLES.add(boss); }
+    public static boolean hasEncounter(ServerLevel level) {
+        // New entities may not enter getAllEntities() until the current tick ends.
+        return RITUALS.stream().anyMatch(e -> e.level() == level && !e.isRemoved())
+                || BATTLES.stream().anyMatch(e -> e.level() == level && !e.isRemoved());
+    }
 
     public static void incomingDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
         if(event.getEntity() instanceof DevourerEntity boss)

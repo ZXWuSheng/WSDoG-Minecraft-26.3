@@ -33,6 +33,9 @@ public final class DevourerMod {
     public static final net.neoforged.neoforge.registries.DeferredBlock<dev.silent.devourer.block.DevourerTrophyBlock> TROPHY_BLOCK = BLOCKS.registerBlock("devourer_trophy",dev.silent.devourer.block.DevourerTrophyBlock::new,p->p.strength(1F).noOcclusion());
     public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
+    public static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<dev.silent.devourer.menu.DifficultyMenu>> DIFFICULTY_MENU = MENUS.register("difficulty",
+            () -> new net.minecraft.world.inventory.MenuType<>(dev.silent.devourer.menu.DifficultyMenu::new, net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, ID);
     public static final DeferredRegister<TicketType> TICKETS = DeferredRegister.create(Registries.TICKET_TYPE, ID);
     public static final DeferredRegister<net.neoforged.neoforge.attachment.AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.ATTACHMENT_TYPES,ID);
@@ -82,6 +85,7 @@ public final class DevourerMod {
         ATTACHMENTS.register(bus);
         BossSounds.SOUNDS.register(bus);
         TABS.register(bus);
+        MENUS.register(bus);
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(ModNames.tab).withTabFactory(ModCreativeTab::new)
                 .icon(() -> COSMIC_WORM.toStack())
