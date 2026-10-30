@@ -7,7 +7,7 @@ import net.minecraft.world.phys.Vec3;
 public final class BossDimensions {
     public static final float MODEL_SCALE = 6.3F;
     public static final float HEAD_WIDTH = 17.7F, BODY_WIDTH = 10.2F;
-    public static final double PART_CENTER_Y = 3.54375, SPACING = 6.3, HIT_PADDING = .8;
+    public static final double PART_CENTER_Y = 3.54375, SPACING = 6.3, HIT_PADDING = 2;
     public static final double HEAD_CONTACT = 7.2, BODY_CONTACT = 6.1;
     /** Envelope includes cube rotations, the model offset, and jaw openings from 0 to 40 degrees. */
     public static AABB bounds(Vec3 position, float yaw, float pitch, boolean head) {

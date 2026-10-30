@@ -4,6 +4,7 @@
 
 | 用途 / Purpose | 文档 / Document |
 | --- | --- |
+| 最新数值与受击范围 / Balance and targeting | [2026-10-29 专项](validation/数值与受击范围-2026-10-29.md) |
 | 四档难度与动画界面 / Difficulty and animated UI | [2026-10-23 验证](validation/难度选择验证-2026-10-23.md) |
 | 开发任务与验收 / Development checklist | [制作任务清单](planning/制作任务清单.md) |
 | 战斗设计候选 / Combat design draft | [战斗设计草案](design/战斗设计草案.md) |

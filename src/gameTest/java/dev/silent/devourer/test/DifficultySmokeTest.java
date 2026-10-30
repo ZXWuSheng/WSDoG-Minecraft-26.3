@@ -82,7 +82,7 @@ final class DifficultySmokeTest {
         if (scene == 690) server.execute(() -> {
             DevourerEntity arrived = null;
             for (var e : server.getLevel(Level.END).getAllEntities()) if (e instanceof DevourerEntity boss) arrived = boss;
-            if (arrived == null || arrived.difficulty() != BossDifficulty.NORMAL || arrived.getMaxHealth() != 1000) fail("Normal arrival did not retain 1000 native HP");
+            if (arrived == null || arrived.difficulty() != BossDifficulty.NORMAL || arrived.getMaxHealth() != 300) fail("Normal arrival did not retain 300 native HP");
             else { arrived.setNoAi(true); System.out.println("WSDOG_DIFFICULTY_CLIENT item_menu=passed offhand=passed cancel=passed actual_network_confirm=passed ritual=passed synced_difficulty=passed native_hp=" + arrived.getMaxHealth()); }
         });
         if (scene == 710) capture(mc, "08-arrived");

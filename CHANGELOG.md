@@ -1,5 +1,14 @@
 # 更新日志 / Changelog
 
+## 0.3.1-beta — 2026-10-29 数值修订 / Balance revision
+
+- 正常档按原版铁套、20 点生命削弱为 300 HP；头／身体／火球／激光基础伤害 6／2／3／4，灼烧每次 0.25，身体承伤提高到 75%。普通改为 800 HP / 10、3、5、7 / 灼烧 0.5 / 身体承伤 65%；困难按旧配置半血、半直伤、半灼烧，身体承伤 ×1.5（上限 1）。炼狱包括自定义配置派生数值全部不变。已开始的战斗保留原快照，重新召唤生效。
+- Normal now targets vanilla iron gear and 20 player HP: 300 HP, base head/body/fireball/laser damage 6/2/3/4, burn 0.25 per tick, body damage received 75%. Standard becomes 800 HP / 10,3,5,7 direct damage / 0.5 burn / 65% body damage received. Hard uses half the old configured health/direct damage/burn and body damage received x1.5 (capped at 1). Inferno, including custom configuration-derived stats, remains unchanged. Summon a new encounter to apply the revised stats.
+- 四档受击外扩余量由 0.8 格增加到 2 格；模型大小、对玩家接触伤害范围不变。难度界面显示两位有效小数，准确显示 0.25 灼烧。
+- All-tier targeting padding increases from 0.8 to 2 blocks; visual scale and outgoing contact range are unchanged. Menu values retain two decimal places where needed for the 0.25 burn value.
+- 中央战斗台词改用灾厄维基汉化组 CalamityCN 的 DoGSpawn / DoGPhase2 / DoGPhase3 原文，保留渐变演出并补充来源。
+- Chinese combat taunts now use the corresponding CalamityCN strings, with source attribution and the existing gradient presentation.
+
 ## 0.3.1-beta — 2026-10-23
 
 - NeoForge 运行依赖放宽为 26.3.0.92 及以上，Minecraft 仍限 26.3；编译基线保持 .92。本次范围调整按用户要求不运行测试。

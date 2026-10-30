@@ -97,6 +97,8 @@ final class ArrowHitboxGameTest {
             if(part==3){piercing();return;}
             Entity chosen=part==0?boss:part==1?boss.segments().getFirst():boss.segments().getLast();
             arrange(chosen,base.add(15,8,8),0,0);var box=chosen.getBoundingBox();var c=box.getCenter();
+            h.assertTrue(BossDimensions.HIT_PADDING == 2, "All-tier expanded targeting margin regressed");
+            // maxX - .25 lies .95 blocks outside the old .8-block margin.
             var shot=shoot(new Vec3(box.maxX-.25,c.y,c.z),new Vec3(-1,0,0),(byte)0);
             h.runAfterDelay(4,()->{
                 h.assertTrue(boss.getHealth()<health,"Arrow fired inside enlarged margin missed part="+part);

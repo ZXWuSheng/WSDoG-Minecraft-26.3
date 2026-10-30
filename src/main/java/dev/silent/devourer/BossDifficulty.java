@@ -11,19 +11,21 @@ public enum BossDifficulty {
 
     public Stats snapshot() {
         return switch (this) {
-            // The actual 0.2.5 vanilla-equipment baseline, with native health retained.
-            case NORMAL -> new Stats(1000, 16, 4, 7, 12, 2, .2F, 1);
-            case STANDARD -> new Stats(2000, 24, 6, 10, 18, 2, .3F, 1);
+            // Vanilla iron equipment and 20 player HP; body hits must remain useful.
+            case NORMAL -> new Stats(300, 6, 2, 3, 4, .25F, .75F, 1);
+            case STANDARD -> new Stats(800, 10, 3, 5, 7, .5F, .65F, 1);
             case HARD, INFERNO -> {
                 boolean intense = this == INFERNO || BossConfig.CHALLENGE.get();
-                float damage = intense ? 1.25F : 1;
-                yield new Stats(BossConfig.HEALTH.get().floatValue() * (this == INFERNO ? 2 : 1),
+                // Preserve the existing configured Inferno exactly; only Hard scales down.
+                float reduction = this == HARD ? .5F : 1;
+                float damage = (intense ? 1.25F : 1) * reduction;
+                yield new Stats(BossConfig.HEALTH.get().floatValue() * (this == INFERNO ? 2 : .5F),
                         BossConfig.HEAD_DAMAGE.get().floatValue() * damage,
                         BossConfig.BODY_DAMAGE.get().floatValue() * damage,
                         BossConfig.FIREBALL_DAMAGE.get().floatValue() * damage,
                         BossConfig.LASER_DAMAGE.get().floatValue() * damage,
-                        BossConfig.BURN_DAMAGE.get().floatValue() * (this == INFERNO ? 4F / 3 : 1),
-                        BossConfig.BODY_DAMAGE_TAKEN.get().floatValue(), intense ? .85F : 1);
+                        BossConfig.BURN_DAMAGE.get().floatValue() * (this == INFERNO ? 4F / 3 : .5F),
+                        Math.min(1, BossConfig.BODY_DAMAGE_TAKEN.get().floatValue() * (this == HARD ? 1.5F : 1)), intense ? .85F : 1);
             }
         };
     }

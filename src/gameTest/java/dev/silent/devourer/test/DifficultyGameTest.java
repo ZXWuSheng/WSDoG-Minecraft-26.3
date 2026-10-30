@@ -14,6 +14,7 @@ import java.util.Set;
 
 final class DifficultyGameTest {
     static void run(GameTestHelper h) {
+        checkPresets(h);
         var p = DevourerGameTests.player(h, "difficulty-a", new Vec3(0, 130, 0), true);
         var other = DevourerGameTests.player(h, "difficulty-b", new Vec3(8, 130, 0), true);
         p.setItemInHand(InteractionHand.MAIN_HAND, DevourerMod.COSMIC_WORM.toStack());
@@ -60,7 +61,7 @@ final class DifficultyGameTest {
                 DevourerEntity arrived = null;
                 for (var e : end.getAllEntities()) if (e instanceof DevourerEntity boss) arrived = boss;
                 h.assertTrue(arrived != null && arrived.difficulty() == BossDifficulty.NORMAL, "No normal boss after full ritual");
-                near(h, arrived.getMaxHealth(), 1600, "Original HP with two-player scaling");
+                near(h, arrived.getMaxHealth(), 480, "Iron-tier HP with two-player scaling");
                 h.assertTrue(arrived.segments().size() == 25, "Body creation regressed");
                 arrived.discard();
                 checkTier(h, p, other, 0);
@@ -69,6 +70,7 @@ final class DifficultyGameTest {
     }
     private static void checkTier(GameTestHelper h, ServerPlayer p, ServerPlayer other, int index) {
         if (index == 4) {
+            IronBalanceGameTest.check(h, p);
             for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) p.level().setChunkForced(x, z, false);
             p.discard(); other.discard();
             System.out.println("WSDOG_DIFFICULTY cancel=passed replay=passed offhand=passed item_validation=passed ownership=passed race=passed ritual410=passed original_hp=passed four_profiles=passed native_hp=passed body_tail=passed phase2_laser=passed burn=passed");
@@ -108,5 +110,34 @@ final class DifficultyGameTest {
     }
     private static void near(GameTestHelper h, float actual, float expected, String message) {
         h.assertTrue(Math.abs(actual - expected) < .02F, message + ": " + actual + " != " + expected);
+    }
+    private static void checkPresets(GameTestHelper h) {
+        var settings = java.util.List.of(BossConfig.HEALTH, BossConfig.HEAD_DAMAGE, BossConfig.BODY_DAMAGE,
+                BossConfig.FIREBALL_DAMAGE, BossConfig.LASER_DAMAGE, BossConfig.BURN_DAMAGE, BossConfig.BODY_DAMAGE_TAKEN);
+        var saved = settings.stream().map(value -> value.get()).toList();
+        boolean challenge = BossConfig.CHALLENGE.get();
+        try {
+            double[] defaults = {6000, 100, 12, 40, 60, 3, .4};
+            for (int i = 0; i < defaults.length; i++) settings.get(i).set(defaults[i]);
+            BossConfig.CHALLENGE.set(false);
+            profile(h, BossDifficulty.NORMAL, new float[]{300, 6, 2, 3, 4, .25F, .75F, 1});
+            profile(h, BossDifficulty.STANDARD, new float[]{800, 10, 3, 5, 7, .5F, .65F, 1});
+            profile(h, BossDifficulty.HARD, new float[]{3000, 50, 6, 20, 30, 1.5F, .6F, 1});
+            profile(h, BossDifficulty.INFERNO, new float[]{12000, 125, 15, 50, 75, 4, .4F, .85F});
+            BossConfig.CHALLENGE.set(true);
+            profile(h, BossDifficulty.HARD, new float[]{3000, 62.5F, 7.5F, 25, 37.5F, 1.5F, .6F, .85F});
+            profile(h, BossDifficulty.INFERNO, new float[]{12000, 125, 15, 50, 75, 4, .4F, .85F});
+            double[] custom = {7200, 80, 16, 32, 48, 6, .5};
+            for (int i = 0; i < custom.length; i++) settings.get(i).set(custom[i]);
+            profile(h, BossDifficulty.INFERNO, new float[]{14400, 100, 20, 40, 60, 8, .5F, .85F});
+            System.out.println("WSDOG_PRESETS lower_three=passed inferno_unchanged=passed custom_inferno=passed challenge_not_doubled=passed");
+        } finally {
+            for (int i = 0; i < saved.size(); i++) settings.get(i).set(saved.get(i));
+            BossConfig.CHALLENGE.set(challenge);
+        }
+    }
+    private static void profile(GameTestHelper h, BossDifficulty tier, float[] expected) {
+        float[] actual = tier.snapshot().values();
+        for (int i = 0; i < actual.length; i++) near(h, actual[i], expected[i], tier + " preset field " + i);
     }
 }

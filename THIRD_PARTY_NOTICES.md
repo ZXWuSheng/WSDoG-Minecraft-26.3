@@ -22,7 +22,7 @@ Original WSDoG work by ZX_Wu_Sheng / the WSDoG project: UI artwork, the status-e
 
 Attack behavior reference: Yuruni's DoG 1.2.0 (Minecraft 1.21.1 NeoForge hotfix1), https://www.curseforge.com/minecraft/mc-mods/dog . Its archive is All Rights Reserved. This 26.3 project reimplements observed attack timing and geometric specifications; its source and art assets are not redistributed in this JAR. Research/decompilation stays outside the runtime resources.
 
-Version 0.2.1 also reimplements the reference's 410-tick summon choreography and cyan/purple quote presentation. Short Devourer title/taunt strings refer to the supplied reference and the Terraria Calamity character; Chinese wording is translated for this project. No reference rendering source or texture was copied.
+Version 0.2.1 also reimplements the reference's 410-tick summon choreography and cyan/purple quote presentation. Short Devourer title/taunt strings refer to the supplied reference and the Terraria Calamity character; As of 2026-10-29, Chinese combat taunts use CalamityCN / 灾厄维基汉化组 (Kcovin / Koibumi), commit d726ad2b6b98a4c347c7e9ef7ebb232c8794f5c8, keys DoGSpawn, DoGPhase2 and DoGPhase3; only line breaks are adapted. Source: https://github.com/Koibumi/CalamityCN/blob/d726ad2b6b98a4c347c7e9ef7ebb232c8794f5c8/Localization/CalamityMod/zh-Hans/Mods.CalamityMod.Status.Boss.hjson . The introductory title card and gradient rendering are separate from these translated taunts. No reference rendering source or texture was copied.
 
 Optional local audio pack, NOT included in this JAR:
 - Calamity Mod Public: https://github.com/CalamityTeam/CalamityModPublic , commit 1a8cebd27ec5615316b78f71973446b5528d2b78.

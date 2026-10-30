@@ -106,7 +106,7 @@ public final class DifficultyScreen extends AbstractContainerScreen<DifficultyMe
             }
         }
     }
-    private static String number(float value) { return value == (int) value ? Integer.toString((int) value) : String.format(java.util.Locale.ROOT, "%.1f", value); }
+    private static String number(float value) { return value == (int) value ? Integer.toString((int) value) : String.format(java.util.Locale.ROOT, "%.2f", value).replaceAll("\\.?0+$", ""); }
     private static void art(GuiGraphicsExtractor g, String name, int x, int y, int w, int h, int tw, int th, int tint) {
         g.blit(RenderPipelines.GUI_TEXTURED, DevourerMod.id("textures/gui/difficulty/" + name + ".png"),
                 x, y, 0, 0, w, h, tw, th, tw, th, tint);

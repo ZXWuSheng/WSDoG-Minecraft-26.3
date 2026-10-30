@@ -8,7 +8,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="ZX_Wu_Sheng"
-credits="Calamity Team; Scourge Nerds (MC Calamity, CC BY 4.0); Yuruni (DoG); DM DOKURO (optional music)"
+credits="Calamity Team; Scourge Nerds (MC Calamity, CC BY 4.0); Yuruni (DoG); DM DOKURO (optional music); CalamityCN / Kcovin (Chinese combat taunts)"
 description='''
 WSDoG adds the Devourer of Gods as a standalone endgame Easter egg boss, inspired by Terraria's Calamity Mod. Face a colossal armored worm with 24 body segments, two combat phases, spatial rifts and laser formations.
 
@@ -16,7 +16,7 @@ SUMMONING
 Each player-credited Ender Dragon defeat, including respawned dragons, has a 25 percent chance to award one reusable Devourer of Gods Summon. It goes directly into the killer's inventory, or drops at their feet if full. Use it outdoors in the End, select Normal / Standard / Hard / Inferno, then confirm to start a 410-tick ritual (about 20.5 seconds). No crafting recipe or other boss prerequisite is required. Only one ritual or Devourer can be active per dimension.
 
 THE ENCOUNTER
-Dodge charges with a 1.75-second route warning, fireballs, four laser formations and rift ambushes. The boss enters phase two at 65 percent health and intensifies its assault below 25 percent. Head and tail take full damage. Body damage received is 20 / 30 / 40 / 40 percent across the four tiers, with shared health and hit cooldowns. Default solo HP is 1000 / 2000 / 6000 / 12000. Normal restores the vanilla-equipment baseline; Hard and Inferno target upgraded endgame gear and use configurable stats. Multiplayer increases health.
+Dodge charges with a 1.75-second route warning, fireballs, four laser formations and rift ambushes. The boss enters phase two at 65 percent health and intensifies its assault below 25 percent. Head and tail take full damage. Body damage received is 75 / 65 / 60 / 40 percent across the four tiers, with shared health and hit cooldowns. Default solo HP is 300 / 800 / 3000 / 12000. Normal targets vanilla iron equipment and 20 player HP; Hard and Inferno target upgraded endgame gear and use configurable stats. Multiplayer increases health. The first three tiers are reduced; Inferno stats are unchanged. All tiers have 2-block targeting padding on the head, body and tail, with unchanged outgoing contact range.
 
 PRESENTATION AND REWARD
 A cyan-to-purple animated boss bar, hit afterimages, gradient dialogue, rift effects and battle atmosphere accompany the encounter. Environment effects do not change world time. Low-flash and atmosphere controls are available. Defeating the boss awards one trophy that can be placed or worn on the head. No weapons or ingots drop.
