@@ -6,11 +6,11 @@ A standalone endgame Easter egg boss mod by **ZX_Wu_Sheng**, inspired by the Dev
 
 **Version: 0.3.1-beta · Minecraft Java 26.3 · NeoForge 26.3.0.92+ · Java 25**
 
-[Downloads](https://github.com/ZXWuSheng/WSDoG-Minecraft-26.3/releases) · [Changelog](../CHANGELOG.md) · [Validation](validation/数值与受击范围-2026-10-29.md) · [Attribution](../THIRD_PARTY_NOTICES.md)
+[Download the 0.3.1-beta JAR with boss audio](https://github.com/ZXWuSheng/WSDoG-Minecraft-26.3/releases/download/v0.3.1-beta/WSDoG-0.3.1-beta.jar) · [Changelog](../CHANGELOG.md) · [Audio validation](validation/内置音频-2026-11-19.md) · [Attribution](../THIRD_PARTY_NOTICES.md)
 
-This guide describes the **0.3.1-beta source on `main`**. Available downloads are determined by the actual GitHub Releases; versions not yet published can be built from source as described below.
+The November 19, 2026 JAR includes both phase tracks and the combat sound effects. If you already use an earlier build with the same version number, replace the old JAR in `mods/`.
 
-**Latest revision (2026-10-29; documentation updated 2026-10-30):** Normal targets vanilla iron equipment and 20 HP, while Standard and Hard are also reduced. All Inferno stats remain unchanged. Every tier gains larger targeting bounds, and Chinese combat taunts now use CalamityCN translations. Summon a new encounter to apply the revised stats.
+**Balance revision (2026-10-29).** Normal targets vanilla iron equipment and 20 HP, while Standard and Hard are also reduced. All Inferno stats remain unchanged. Every tier gains larger targeting bounds, and Chinese combat taunts now use CalamityCN translations. Summon a new encounter to apply the revised stats.
 
 ## Installation and standalone use
 
@@ -115,7 +115,7 @@ The introductory “The Conceited / Devourer of Gods” title card is separate f
 
 Boss tracks use **Hostile Creatures** and **Master** volume, independently of the vanilla Music slider. A true single-player pause pauses and resumes the tracks; phases crossfade over approximately 3.5 seconds. Opening a menu does not pause an actively running multiplayer encounter.
 
-Original Calamity music and sound files are **not included in this repository or release JAR**. They are provided separately by an optional local resource pack; without it, Minecraft sound fallbacks are used. If you already have the local `WSDoG-Calamity-Audio-26.3.zip`, enable it in the client's `resourcepacks/`. Servers do not need the audio pack. Public redistribution permission has not been established, so it is not supplied as a release asset.
+Installing the mod JAR enables DM DOKURO’s *Scourge of the Universe* in phase one and *Universal Collapse* in phase two. The JAR also includes Calamity Team’s sounds for the boss’s arrival, charges, rifts, fireballs, lasers, hits and death.
 
 ## Building and project layout
 
@@ -126,7 +126,7 @@ Install JDK 25 and configure Gradle to use it. From the project root:
 .\gradlew.bat runClient --console=plain
 ```
 
-On Linux/macOS, use `./gradlew test build` and `./gradlew runClient`. The output is `build/libs/WSDoG-0.3.1-beta.jar`. The Gradle Wrapper is included; JDKs, caches, worlds and third-party test mods are not.
+On Linux/macOS, use `./gradlew test build` and `./gradlew runClient`. The output is `build/libs/WSDoG-0.3.1-beta.jar`. Gradle uses originals in `art/audio/calamity-original/` when available and fetches missing audio from pinned upstream commits at build time. The game reads the recordings directly from the JAR. The Gradle Wrapper is included; JDKs, caches, worlds and third-party test mods are not.
 
 On the existing development machine, `scripts/gradle.ps1` prefers a JDK under `.tools/jdk25/` without changing global Java settings. `.run/` contains IDEA entries; configure your own Gradle JDK 25 after cloning and adjust machine-specific debugger paths. See the [IDE notes, in Chinese](development/IDE启动说明.md).
 
@@ -163,11 +163,11 @@ Project author: **ZX_Wu_Sheng**. WSDoG is an independent fan project, not an off
 
 | Source | Creator and use |
 | --- | --- |
-| [Terraria Calamity Mod](https://github.com/CalamityTeam/CalamityModPublic) | **Calamity Team**: character, setting and original sound-effects reference |
+| [Terraria Calamity Mod](https://github.com/CalamityTeam/CalamityModPublic) | **Calamity Team**: character, setting and bundled combat sound effects |
 | [MC Calamity](https://modrinth.com/datapack/mc-calamity) | **[Scourge Nerds](https://modrinth.com/organization/calamity-mc)**: head/body/tail models and shared texture from 0.2.5, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); adapted for scale, animation and segment organization, with the trophy derived from its head |
 | [Devourer of Gods / DoG](https://www.curseforge.com/minecraft/mc-mods/dog) | **Yuruni**: attack behavior, summon choreography and effects timing, reference 1.2.0 / 1.21.1 NeoForge hotfix1; its code and artwork are not included |
 | [CalamityCN](https://github.com/Koibumi/CalamityCN/blob/d726ad2b6b98a4c347c7e9ef7ebb232c8794f5c8/Localization/CalamityMod/zh-Hans/Mods.CalamityMod.Status.Boss.hjson) | **Calamity Wiki Chinese translation team / Kcovin (Koibumi)**: Chinese combat taunts, with display line breaks adapted |
-| [Calamity Music](https://github.com/CalamityTeam/CalamityModMusicPublic) | **DM DOKURO**: Scourge of the Universe / Universal Collapse, for the separate optional local audio pack |
+| [Calamity Music](https://github.com/CalamityTeam/CalamityModMusicPublic) | **DM DOKURO**: Scourge of the Universe and Universal Collapse, the phase-one and phase-two tracks |
 
 **Original project work: the UI artwork, boss-bar artwork and runtime visual effects were created by ZX_Wu_Sheng / the WSDoG project.** The encounter and presentation references above do not mean that their UI or effects assets were reused.
 

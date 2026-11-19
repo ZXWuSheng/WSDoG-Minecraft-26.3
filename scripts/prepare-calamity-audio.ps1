@@ -35,7 +35,7 @@ $taskSounds | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $tas
 @{pack=@{description='Calamity original Devourer audio / Music: DM DOKURO';min_format=@(97,1);max_format=@(97,1)}} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $taskPack 'pack.mcmeta') -Encoding utf8
 Copy-Item -LiteralPath (Join-Path $SourceDirectory 'LICENSE.md') -Destination (Join-Path $taskPack 'CALAMITY_LICENSE.md') -Force
 Copy-Item -LiteralPath (Join-Path $SourceDirectory 'MUSIC_LICENSE.md') -Destination (Join-Path $taskPack 'CALAMITY_MUSIC_LICENSE.md') -Force
-@{source='https://github.com/CalamityTeam/CalamityModPublic';commit='1a8cebd27ec5615316b78f71973446b5528d2b78';musicSource='https://github.com/CalamityTeam/CalamityModMusicPublic';musicCommit='cb64906735ad6ac58d55bd7fed2fc729925619dd';composer='DM DOKURO';rights='Calamity audio is proprietary. Local evaluation only; upstream has not granted redistribution permission.';files=$taskManifest} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $taskPack 'SOURCE_MANIFEST.json') -Encoding utf8
+@{source='https://github.com/CalamityTeam/CalamityModPublic';commit='1a8cebd27ec5615316b78f71973446b5528d2b78';musicSource='https://github.com/CalamityTeam/CalamityModMusicPublic';musicCommit='cb64906735ad6ac58d55bd7fed2fc729925619dd';composer='DM DOKURO';rights='The original rights holders retain ownership. WSDoG has separate permission to include the recordings in its mod JAR. This standalone pack is for local use.';files=$taskManifest} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $taskPack 'SOURCE_MANIFEST.json') -Encoding utf8
 $taskZip = $taskPack + '.zip'
 Compress-Archive -Path (Join-Path $taskPack '*') -DestinationPath $taskZip -Force
 if ($InstallInQa) {

@@ -4,6 +4,7 @@
 
 | 用途 / Purpose | 文档 / Document |
 | --- | --- |
+| 内置音乐与音效 / Bundled music and effects | [2026-11-19 发行 JAR 验证](validation/内置音频-2026-11-19.md) |
 | 最新数值与受击范围 / Balance and targeting | [2026-10-29 专项](validation/数值与受击范围-2026-10-29.md) |
 | 四档难度与动画界面 / Difficulty and animated UI | [2026-10-23 验证](validation/难度选择验证-2026-10-23.md) |
 | 开发任务与验收 / Development checklist | [制作任务清单](planning/制作任务清单.md) |

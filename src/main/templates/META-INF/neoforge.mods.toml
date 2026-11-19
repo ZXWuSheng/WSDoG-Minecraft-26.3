@@ -8,7 +8,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="ZX_Wu_Sheng"
-credits="Calamity Team; Scourge Nerds (MC Calamity, CC BY 4.0); Yuruni (DoG); DM DOKURO (optional music); CalamityCN / Kcovin (Chinese combat taunts)"
+credits="Calamity Team; Scourge Nerds (MC Calamity, CC BY 4.0); Yuruni (DoG); DM DOKURO (boss music); CalamityCN / Kcovin (Chinese combat taunts)"
 description='''
 WSDoG adds the Devourer of Gods as a standalone endgame Easter egg boss, inspired by Terraria's Calamity Mod. Face a colossal armored worm with 24 body segments, two combat phases, spatial rifts and laser formations.
 
@@ -22,7 +22,7 @@ PRESENTATION AND REWARD
 A cyan-to-purple animated boss bar, hit afterimages, gradient dialogue, rift effects and battle atmosphere accompany the encounter. Environment effects do not change world time. Low-flash and atmosphere controls are available. Defeating the boss awards one trophy that can be placed or worn on the head. No weapons or ingots drop.
 
 INSTALLATION AND AUDIO
-Requires Minecraft Java 26.3 and NeoForge 26.3.0.92 or later on both client and server. No additional animation or effects library is required. WSEE, WSET and TEA are optional equipment mods, not prerequisites. Boss music uses Hostile Creatures and Master volume, supports true single-player pause/resume and crossfades between phases. Original Calamity audio is supplied separately through an optional local resource pack; it is not embedded in this JAR. Without that pack, Minecraft sound fallbacks are used.
+Requires Minecraft Java 26.3 and NeoForge 26.3.0.92 or later on both client and server. No additional animation or effects library is required. WSEE, WSET and TEA are optional equipment mods, not prerequisites. Boss music uses Hostile Creatures and Master volume, supports true single-player pause/resume and crossfades between phases. The JAR includes both Calamity boss tracks and the combat sound effects. Installing the mod enables them automatically.
 
 AUTHOR, REFERENCES AND ASSETS
 Project author: ZX_Wu_Sheng.
@@ -34,7 +34,7 @@ https://modrinth.com/organization/calamity-mc
 https://creativecommons.org/licenses/by/4.0/
 Attack and effects reference: Yuruni / Devourer of Gods (DoG) 1.2.0, Minecraft 1.21.1 NeoForge hotfix1. Its code and artwork are not bundled.
 https://www.curseforge.com/minecraft/mc-mods/dog
-Optional music: DM DOKURO — Scourge of the Universe / Universal Collapse. Original sound effects: Calamity Team.
+Boss music: DM DOKURO — Scourge of the Universe / Universal Collapse. Original sound effects: Calamity Team.
 https://github.com/CalamityTeam/CalamityModMusicPublic
 UI artwork, boss-bar artwork and runtime visual effects are original work by ZX_Wu_Sheng / the WSDoG project. The summon icon is an original Calamity Mod asset, credited to Calamity Team and supplied by ZX_Wu_Sheng for use here. Complete asset provenance and modifications are recorded in META-INF/THIRD_PARTY_NOTICES.md inside the JAR. This is an independent fan project, not an official Calamity release.
 '''

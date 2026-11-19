@@ -6,6 +6,7 @@ import dev.silent.devourer.combat.LaserPatterns;
 import dev.silent.devourer.entity.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.sounds.JOrbisAudioStream;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.world.Difficulty;
@@ -14,7 +15,11 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.util.*;
 
 /** Development-only integration scene. Never packaged in the release JAR. */
@@ -31,6 +36,14 @@ public final class ClientSmokeTest {
         // QA is always silent; this instance has its own options.txt.
         mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0D);
         mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(0D);
+        if (Boolean.getBoolean("devourer.qaAudio")) {
+            if (!prepared && mc.isGameLoadFinished()) {
+                prepared = true;
+                checkBundledAudio(mc);
+                mc.stop();
+            }
+            return;
+        }
         if(Boolean.getBoolean("devourer.qaDifficulty")){DifficultySmokeTest.tick(mc);return;}
         if(Boolean.getBoolean("devourer.qaSurvival")){SurvivalCombatTest.tick(mc);return;}
         if(Boolean.getBoolean("devourer.qaRemote")){RemoteSmokeTest.tick(mc);return;}
@@ -123,8 +136,33 @@ public final class ClientSmokeTest {
             if(event==null||event.getWeight()!=expected)throw new IllegalStateException("Wrong sound pack mapping/order for "+name);
             var sound=event.getSound(net.minecraft.util.RandomSource.create(1));
             if(!sound.getLocation().toString().startsWith("wsdog:calamity/"))throw new IllegalStateException("Original audio was not selected: "+name);
+            if (sound.shouldStream() != name.startsWith("music.")) throw new IllegalStateException("Wrong streaming mode for " + name);
             System.out.println("DEVOURER_QA_ORIGINAL_AUDIO "+name+"="+sound.getLocation());
         }
+    }
+    private static void checkBundledAudio(Minecraft mc) {
+        var jar = ModList.get().getModFileById(DevourerMod.ID).getFile().getFilePath();
+        var packs = mc.getResourcePackRepository().getSelectedIds();
+        if (!Files.isRegularFile(jar) || packs.stream().anyMatch(id -> id.startsWith("file/"))) {
+            throw new IllegalStateException("Expected the release JAR and no external resource packs: " + jar + ", " + packs);
+        }
+        checkAudio(mc);
+        var recordings = mc.getResourceManager().listResources("sounds/calamity", id ->
+                id.getNamespace().equals(DevourerMod.ID) && id.getPath().endsWith(".ogg"));
+        if (recordings.size() != 18) throw new IllegalStateException("Expected 18 recordings, got " + recordings.size());
+        recordings.forEach((id, resource) -> {
+            try (var input = resource.open(); var decoder = new JOrbisAudioStream(input)) {
+                float[] peak = {0F};
+                while (decoder.readChunk(sample -> peak[0] = Math.max(peak[0], Math.abs(sample)))) {
+                    // Read through the final Ogg page, including the streamed phase tracks.
+                }
+                if (!(peak[0] > 0 && Float.isFinite(peak[0]))) throw new IllegalStateException("Invalid PCM for " + id);
+            } catch (IOException e) {
+                throw new UncheckedIOException("Cannot decode " + id, e);
+            }
+        });
+        System.out.println("WSDOG_BUNDLED_AUDIO decoded=" + recordings.size() + " jar=" + jar.getFileName()
+                + " packs=" + packs + " master=" + mc.options.getFinalSoundSourceVolume(net.minecraft.sounds.SoundSource.MASTER));
     }
     private static void camera(ServerPlayer p,Vec3 position,Vec3 target) {
         Vec3 d=target.subtract(position.add(0,p.getEyeHeight(),0));float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z)),pitch=(float)-Math.toDegrees(Math.atan2(d.y,d.horizontalDistance()));

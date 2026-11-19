@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.function.Supplier;
 
-/** Stable slots overridden by the user's original Calamity audio resource pack. */
+/** Sound events for the bundled Calamity recordings. */
 public final class BossSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, DevourerMod.ID);
     public static final Supplier<SoundEvent> SPAWN = sound("spawn"), CHARGE = sound("charge"), RIFT_BUILD = sound("rift_build"),

@@ -18,17 +18,17 @@ The Devourer head, body and tail models and their shared texture are from **MC C
 
 The character is inspired by the Devourer of Gods from Terraria's Calamity Mod, by the Calamity team. This is an independent fan project and is not endorsed by either team. The Calamity summon icon used in the JAR is credited separately below; other original Calamity reference images remain research-only.
 
-Original WSDoG work by ZX_Wu_Sheng / the WSDoG project: UI artwork, the status-effect icon, v4/v5 boss-bar artwork and runtime visual effects. V5 preserves the approved head proportions, repairs the aperture and adds runtime animation. References to encounter behavior or presentation timing do not attribute these original UI/effects assets to the reference mod. Sound fallbacks refer to installed Minecraft events; Minecraft sound files are not copied into this mod.
+Original WSDoG work by ZX_Wu_Sheng / the WSDoG project: UI artwork, the status-effect icon, v4/v5 boss-bar artwork and runtime visual effects. V5 preserves the approved head proportions, repairs the aperture and adds runtime animation. References to encounter behavior or presentation timing do not attribute these original UI/effects assets to the reference mod.
 
 Attack behavior reference: Yuruni's DoG 1.2.0 (Minecraft 1.21.1 NeoForge hotfix1), https://www.curseforge.com/minecraft/mc-mods/dog . Its archive is All Rights Reserved. This 26.3 project reimplements observed attack timing and geometric specifications; its source and art assets are not redistributed in this JAR. Research/decompilation stays outside the runtime resources.
 
 Version 0.2.1 also reimplements the reference's 410-tick summon choreography and cyan/purple quote presentation. Short Devourer title/taunt strings refer to the supplied reference and the Terraria Calamity character; As of 2026-10-29, Chinese combat taunts use CalamityCN / 灾厄维基汉化组 (Kcovin / Koibumi), commit d726ad2b6b98a4c347c7e9ef7ebb232c8794f5c8, keys DoGSpawn, DoGPhase2 and DoGPhase3; only line breaks are adapted. Source: https://github.com/Koibumi/CalamityCN/blob/d726ad2b6b98a4c347c7e9ef7ebb232c8794f5c8/Localization/CalamityMod/zh-Hans/Mods.CalamityMod.Status.Boss.hjson . The introductory title card and gradient rendering are separate from these translated taunts. No reference rendering source or texture was copied.
 
-Optional local audio pack, NOT included in this JAR:
-- Calamity Mod Public: https://github.com/CalamityTeam/CalamityModPublic , commit 1a8cebd27ec5615316b78f71973446b5528d2b78.
-- Calamity Mod Music Public: https://github.com/CalamityTeam/CalamityModMusicPublic , commit cb64906735ad6ac58d55bd7fed2fc729925619dd.
-- Music composed by DM DOKURO: The Scourge of the Universe and Universal Collapse.
-- Original OGG files and upstream license texts are retained in art/audio/calamity-original. scripts/prepare-calamity-audio.ps1 records hashes and creates a separate local evaluation pack. The audio is proprietary; public redistribution permission has not been established. Do not bundle that pack into a public release.
+### Recordings bundled in WSDoG
+
+- The 16 combat sound recordings come from Calamity Team / Azafure, LLC. [Calamity Mod source](https://github.com/CalamityTeam/CalamityModPublic/tree/1a8cebd27ec5615316b78f71973446b5528d2b78/Sounds)
+- DM DOKURO composed *Scourge of the Universe* (phase one) and *Universal Collapse* (phase two). [Calamity Mod Music source](https://github.com/CalamityTeam/CalamityModMusicPublic/tree/cb64906735ad6ac58d55bd7fed2fc729925619dd/Sounds/Music)
+- On 2026-11-19, the WSDoG maintainer confirmed separate permission to distribute both tracks and the effects with the WSDoG JAR on GitHub. The original rights holders retain ownership. The recordings are packaged byte-for-byte under lowercase Minecraft resource names. The upstream terms accompany the JAR in `META-INF/licenses/CalamityMod.md` and `META-INF/licenses/CalamityModMusic.md`.
 
 0.2.2 summon icon: an original icon from Terraria's Calamity Mod, credited to Calamity Team, https://github.com/CalamityTeam/CalamityModPublic . ZX_Wu_Sheng confirmed this provenance on 2026-10-22. The exact transparent PNG supplied on 2026-10-21 is preserved at art/cosmic-worm-user-reference.png (38 x 44) and used in the runtime JAR. It is credited as Calamity artwork, separately from the original WSDoG UI and visual effects; its upstream rights remain with its creators. The independently drawn alternative remains in art/archive/summon/cosmic-worm-original-64.png and art/archive/summon/cosmic-worm-64.bbmodel but is not used in the runtime JAR. Trophy geometry derives from the licensed MC Calamity head above; user-authored display transforms are preserved in art/devourer-trophy-user-position.json.
 

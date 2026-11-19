@@ -19,6 +19,6 @@
 
 `archive/summon/` contains unused original summon drafts. `archive/withdrawn-models/` retains withdrawn depth experiments and previews; `archive/hud/` retains older HUD projects and drawing tools. The latter two are local archives, excluded from Git and release assets. Use the active files listed above for current work.
 
-`audio/` 为本地可选音频来源，安装脚本继续使用原路径；QA 截图已归入 `.tools/archive/2026-10-22-workspace/art-qa/`。完整署名见 [THIRD_PARTY_NOTICES](../THIRD_PARTY_NOTICES.md)。
+`audio/calamity-original/` 保存两首阶段曲与 16 个音效的本地原件。Gradle 构建时将这些录音打进 JAR。QA 截图已归入 `.tools/archive/2026-10-22-workspace/art-qa/`。完整署名见 [THIRD_PARTY_NOTICES](../THIRD_PARTY_NOTICES.md)。
 
-`audio/` remains the local optional-audio source used by the existing helper. QA captures were moved to the local workspace archive. See [attribution](../THIRD_PARTY_NOTICES.md).
+`audio/calamity-original/` holds local copies of the two tracks and 16 effects packaged by Gradle. QA captures were moved to the local workspace archive. See [attribution](../THIRD_PARTY_NOTICES.md).

@@ -11,6 +11,8 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories { mavenCentral() }
 
+apply from: 'gradle/calamity-audio.gradle'
+
 sourceSets {
     gameTest {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
@@ -19,6 +21,9 @@ sourceSets {
 }
 configurations.gameTestImplementation.extendsFrom configurations.implementation
 configurations.gameTestRuntimeOnly.extendsFrom configurations.runtimeOnly
+
+def audioQa = providers.gradleProperty('qaAudio').getOrElse('false').toBoolean()
+def audioQaDir = layout.projectDirectory.dir('runs/qa/audio')
 
 neoForge {
     version = project.neo_version
@@ -35,9 +40,10 @@ neoForge {
         }
         qaClient {
             client()
-            gameDirectory = project.file('runs/qa')
+            gameDirectory = audioQa ? audioQaDir.asFile : project.file('runs/qa')
             ideName = 'Minecraft QA (auto-exit)'
             systemProperty 'devourer.qa', 'true'
+            systemProperty 'devourer.qaAudio', audioQa.toString()
             systemProperty 'devourer.qaShort', (project.findProperty('qaShort') ?: 'false').toString()
             systemProperty 'devourer.qaCinematic', (project.findProperty('qaCinematic') ?: 'false').toString()
             systemProperty 'devourer.qaHud', (project.findProperty('qaHud') ?: 'false').toString()
@@ -51,7 +57,7 @@ neoForge {
             systemProperty 'devourer.qaProfile', (project.findProperty('qaProfile') ?: '').toString()
             if (project.hasProperty('qaProfile')) jvmArgument '-XX:StartFlightRecording=filename=profile-' + project.property('qaProfile') + '.jfr,settings=profile,dumponexit=true'
             if (project.hasProperty('qaRemote')) programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25576'
-            else programArguments.addAll '--quickPlaySingleplayer', 'Devourer-QA'
+            else if (!audioQa) programArguments.addAll '--quickPlaySingleplayer', 'Devourer-QA'
             programArguments.addAll '--width', '1280', '--height', '720'
         }
         server {
@@ -85,6 +91,22 @@ neoForge {
     runs.client.loadedMods = [mods.wsdog]
     runs.playClient.loadedMods = [mods.wsdog]
     runs.server.loadedMods = [mods.wsdog]
+    if (audioQa) runs.qaClient.loadedMods = [mods.devourer_tests]
+}
+
+// In the audio smoke test NeoForge discovers the release JAR in mods/ as a player would.
+if (audioQa) {
+    def installQaJar = tasks.register('installAudioQaJar', Copy) {
+        from tasks.named('jar')
+        into audioQaDir.dir('mods')
+    }
+    tasks.named('runQaClient') {
+        dependsOn installQaJar
+        doFirst {
+            audioQaDir.file('options.txt').asFile.setText(
+                    'soundCategory_master:0.0\nsoundCategory_music:0.0\nresourcePacks:[]\nonboardAccessibility:false\n', 'UTF-8')
+        }
+    }
 }
 
 dependencies {

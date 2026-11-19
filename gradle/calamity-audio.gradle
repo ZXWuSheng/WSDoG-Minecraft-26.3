@@ -1,0 +1,67 @@
+// Resolve the original recordings at build time. The game reads them from the mod JAR.
+def audio = configurations.create('calamityAudio') {
+    canBeConsumed = false
+    transitive = false
+}
+def effectsRevision = '1a8cebd27ec5615316b78f71973446b5528d2b78'
+def musicRevision = 'cb64906735ad6ac58d55bd7fed2fc729925619dd'
+def originals = layout.projectDirectory.dir('art/audio/calamity-original')
+
+def addRecordings = { String repository, String revision, String folder, List<String> recordings ->
+    String groupId = "com.github.CalamityTeam.${repository}.${folder}"
+    def upstream = repositories.ivy {
+        name = "${repository}${folder}"
+        url = uri("https://raw.githubusercontent.com/CalamityTeam/${repository}/${revision}/Sounds/${folder}/")
+        patternLayout { artifact '[artifact].[ext]' }
+        metadataSources { artifact() }
+    }
+    repositories.exclusiveContent {
+        forRepositories(upstream)
+        filter { includeGroup groupId }
+    }
+    recordings.each { recording ->
+        def original = originals.file("${recording}.ogg").asFile
+        def dependency = original.isFile() ? files(original) : "${groupId}:${recording}:${revision}@ogg"
+        dependencies.add(audio.name, dependency)
+    }
+}
+
+addRecordings('CalamityModPublic', effectsRevision, 'Custom', [
+    'DevourerSpawn', 'DevourerAttack', 'DevourerRiftBuilding', 'DevourerRiftOpen', 'DoGFireball',
+    'DoGLaserWallSpawn', 'DoGLaserWallLightAttack', 'DoGLaserWallBigAttack', 'DoGLaserWallBigAttack2'
+])
+addRecordings('CalamityModPublic', effectsRevision, 'NPCKilled', [
+    'DevourerDeath', 'DevourerDeathImpact', 'DevourerSegmentBreak1', 'DevourerSegmentBreak2',
+    'DevourerSegmentBreak3', 'DevourerSegmentBreak4'
+])
+addRecordings('CalamityModPublic', effectsRevision, 'Item', ['LightMetal'])
+addRecordings('CalamityModMusicPublic', musicRevision, 'Music', ['DevourerofGodsPhase1', 'DevourerofGodsPhase2'])
+
+tasks.named('processResources') {
+    from(audio) {
+        into 'assets/wsdog/sounds/calamity'
+        // Gradle appends the pinned revision to downloaded filenames. Local originals have no suffix.
+        rename { filename -> filename.replaceFirst(/-[0-9a-f]{40}\.ogg$/, '.ogg').toLowerCase(Locale.ROOT) }
+    }
+}
+
+def releaseJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def verifyBundledAudio = tasks.register('verifyBundledAudio') {
+    inputs.file(releaseJar)
+    doLast {
+        new java.util.zip.ZipFile(releaseJar.get().asFile).withCloseable { jar ->
+            def definitions = jar.getEntry('assets/wsdog/sounds.json')
+            def events = jar.getInputStream(definitions).withCloseable { new groovy.json.JsonSlurper().parse(it) }
+            events.each { event, definition ->
+                definition.sounds.each { sound ->
+                    String name = sound.name
+                    def entry = jar.getEntry('assets/wsdog/sounds/' + name.replaceFirst(/^wsdog:/, '') + '.ogg')
+                    if (!name.startsWith('wsdog:calamity/') || entry == null || entry.size < 64) {
+                        throw new GradleException("Missing bundled recording for ${event}: ${name}")
+                    }
+                }
+            }
+        }
+    }
+}
+tasks.named('check') { dependsOn verifyBundledAudio }

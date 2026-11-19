@@ -1,145 +1,100 @@
 {
   "music.phase_1": {
     "sounds": [
-      {
-        "name": "minecraft:music.end",
-        "type": "event"
-      }
+      {"name": "wsdog:calamity/devourerofgodsphase1", "stream": true}
     ]
   },
   "music.phase_2": {
     "sounds": [
-      {
-        "name": "minecraft:music.dragon",
-        "type": "event"
-      }
+      {"name": "wsdog:calamity/devourerofgodsphase2", "stream": true}
     ]
   },
   "spawn": {
     "subtitle": "subtitles.wsdog.spawn",
     "sounds": [
-      {
-        "type": "event",
-        "name": "minecraft:entity.ender_dragon.growl"
-      }
+      {"name": "wsdog:calamity/devourerspawn", "attenuation_distance": 64}
     ]
   },
   "death_impact": {
     "subtitle": "subtitles.wsdog.death_impact",
     "sounds": [
-      {
-        "type": "event",
-        "name": "minecraft:entity.generic.explode"
-      }
+      {"name": "wsdog:calamity/devourerdeathimpact", "attenuation_distance": 64}
     ]
   },
   "segment_break": {
     "subtitle": "subtitles.wsdog.segment_break",
     "sounds": [
-      {
-        "type": "event",
-        "name": "minecraft:block.amethyst_block.break"
-      }
+      {"name": "wsdog:calamity/devourersegmentbreak1", "attenuation_distance": 64},
+      {"name": "wsdog:calamity/devourersegmentbreak2", "attenuation_distance": 64},
+      {"name": "wsdog:calamity/devourersegmentbreak3", "attenuation_distance": 64},
+      {"name": "wsdog:calamity/devourersegmentbreak4", "attenuation_distance": 64}
     ]
   },
   "charge": {
     "subtitle": "subtitles.wsdog.charge",
     "sounds": [
-      {
-        "type": "event",
-        "name": "minecraft:entity.ender_dragon.shoot"
-      }
+      {"name": "wsdog:calamity/devourerattack", "attenuation_distance": 64}
     ]
   },
   "rift_build": {
     "subtitle": "subtitles.wsdog.rift_build",
     "sounds": [
-      {
-        "type": "event",
-        "name": "minecraft:block.portal.trigger"
-      }
+      {"name": "wsdog:calamity/devourerriftbuilding", "attenuation_distance": 64}
     ]
   },
   "death": {
     "subtitle": "subtitles.wsdog.death",
     "sounds": [
-      {
-        "type": "event",
-        "name": "minecraft:entity.ender_dragon.death"
-      }
+      {"name": "wsdog:calamity/devourerdeath", "attenuation_distance": 64}
     ]
   },
   "laser_fire": {
     "subtitle": "subtitles.wsdog.laser_fire",
     "sounds": [
-      {
-        "type": "event",
-        "name": "minecraft:block.amethyst_block.resonate"
-      }
+      {"name": "wsdog:calamity/doglaserwalllightattack", "attenuation_distance": 64}
     ]
   },
   "fireball": {
     "subtitle": "subtitles.wsdog.fireball",
     "sounds": [
-      {
-        "type": "event",
-        "name": "minecraft:entity.blaze.shoot"
-      }
+      {"name": "wsdog:calamity/dogfireball", "attenuation_distance": 64}
     ]
   },
   "rift_open": {
     "subtitle": "subtitles.wsdog.rift_open",
     "sounds": [
-      {
-        "type": "event",
-        "name": "minecraft:entity.enderman.teleport"
-      }
+      {"name": "wsdog:calamity/devourerriftopen", "attenuation_distance": 64}
     ]
   },
   "laser_warn": {
     "subtitle": "subtitles.wsdog.laser_warn",
     "sounds": [
-      {
-        "type": "event",
-        "name": "minecraft:block.beacon.activate"
-      }
+      {"name": "wsdog:calamity/doglaserwallspawn", "attenuation_distance": 64}
     ]
   },
   "armor_hit": {
     "subtitle": "subtitles.wsdog.armor_hit",
     "sounds": [
-      {
-        "type": "event",
-        "volume": 1.0,
-        "name": "minecraft:block.anvil.hit"
-      }
+      {"name": "wsdog:calamity/lightmetal", "attenuation_distance": 64}
     ]
   },
   "laser_big": {
+    "subtitle": "subtitles.wsdog.laser_big",
     "sounds": [
-      {
-        "name": "minecraft:entity.warden.sonic_boom",
-        "type": "event"
-      }
-    ],
-    "subtitle": "subtitles.wsdog.laser_big"
+      {"name": "wsdog:calamity/doglaserwallbigattack", "attenuation_distance": 64},
+      {"name": "wsdog:calamity/doglaserwallbigattack2", "attenuation_distance": 64}
+    ]
   },
   "rift_crack": {
+    "subtitle": "subtitles.wsdog.rift_crack",
     "sounds": [
-      {
-        "name": "minecraft:block.respawn_anchor.charge",
-        "type": "event"
-      }
-    ],
-    "subtitle": "subtitles.wsdog.rift_crack"
+      {"name": "wsdog:calamity/devourerriftbuilding", "attenuation_distance": 64}
+    ]
   },
   "rift_break": {
+    "subtitle": "subtitles.wsdog.rift_break",
     "sounds": [
-      {
-        "name": "minecraft:block.respawn_anchor.deplete",
-        "type": "event"
-      }
-    ],
-    "subtitle": "subtitles.wsdog.rift_break"
+      {"name": "wsdog:calamity/devourerriftopen", "attenuation_distance": 64}
+    ]
   }
 }

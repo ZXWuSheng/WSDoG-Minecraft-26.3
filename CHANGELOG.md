@@ -1,5 +1,10 @@
 # 更新日志 / Changelog
 
+## 0.3.1-beta — 2026-11-19 内置灾厄原声 / Bundled Calamity audio
+
+- 安装 JAR 即可听到 DM DOKURO 的两首神吞阶段曲和 Calamity Team 的 16 个战斗音效文件。音乐沿用敌对生物与总音量设置。
+- The JAR includes both boss tracks by DM DOKURO and 16 combat sound recordings from Calamity Team. The Hostile Creatures and Master volume sliders control the boss tracks.
+
 ## 0.3.1-beta — 2026-10-29 数值修订 / Balance revision
 
 - 正常档按原版铁套、20 点生命削弱为 300 HP；头／身体／火球／激光基础伤害 6／2／3／4，灼烧每次 0.25，身体承伤提高到 75%。普通改为 800 HP / 10、3、5、7 / 灼烧 0.5 / 身体承伤 65%；困难按旧配置半血、半直伤、半灼烧，身体承伤 ×1.5（上限 1）。炼狱包括自定义配置派生数值全部不变。已开始的战斗保留原快照，重新召唤生效。

@@ -6,11 +6,11 @@
 
 **版本：0.3.1-beta · Minecraft Java 26.3 · NeoForge 26.3.0.92+ · Java 25**
 
-[下载版本](https://github.com/ZXWuSheng/WSDoG-Minecraft-26.3/releases) · [更新日志](CHANGELOG.md) · [本轮验证](docs/validation/数值与受击范围-2026-10-29.md) · [素材署名](THIRD_PARTY_NOTICES.md)
+[下载内置原声的 0.3.1-beta JAR](https://github.com/ZXWuSheng/WSDoG-Minecraft-26.3/releases/download/v0.3.1-beta/WSDoG-0.3.1-beta.jar) · [更新日志](CHANGELOG.md) · [音频验证](docs/validation/内置音频-2026-11-19.md) · [素材署名](THIRD_PARTY_NOTICES.md)
 
-本页对应 `main` 中的 **0.3.1-beta 源码**；可下载版本以 Releases 实际发布内容为准，尚未发布的版本可按下文从源码构建。
+2026-11-19 版 JAR 已内置神吞两阶段原声和战斗音效。之前装过同版本的玩家，替换 `mods/` 里的旧 JAR 即可。
 
-**本次修订（2026-10-29，文档更新于 2026-10-30）**：正常档面向原版铁套与 20 HP，普通／困难同步削弱；炼狱全部数值保持不变。四档受击范围扩大，中央中文台词改用 CalamityCN 汉化原文。更新后重新召唤以应用新数值。
+**数值修订（2026-10-29）**：正常档面向原版铁套与 20 HP，普通／困难同步削弱；炼狱全部数值保持不变。四档受击范围扩大，中央中文台词改用 CalamityCN 汉化原文。更新后重新召唤以应用新数值。
 
 ## 安装与独立运行
 
@@ -115,7 +115,7 @@
 
 Boss 音轨走**敌对生物／怪物叫声**与**总音量**，不受原版“音乐”滑块控制。单人真正暂停时暂停并续播，阶段切换使用约 3.5 秒交叉淡化；多人服务器继续运行时，打开菜单不暂停战斗。
 
-原作灾厄音乐和音效**不包含在仓库或发行 JAR 中**，由独立的可选本地资源包提供；无该包时使用 Minecraft 声音回退。已有本地包 `WSDoG-Calamity-Audio-26.3.zip` 放入客户端 `resourcepacks/` 并启用，服务端不需要安装。原作音频的公开分发授权尚未确认，因此不作为 Release 附件提供。
+安装模组 JAR 后即可听到灾厄原声。一阶段播放 DM DOKURO 的《Scourge of the Universe》，二阶段切换为《Universal Collapse》。出场、冲刺、裂隙、火球、激光、受击和死亡使用随包内置的 Calamity Team 音效。
 
 ## 开发、构建与目录
 
@@ -126,7 +126,7 @@ Boss 音轨走**敌对生物／怪物叫声**与**总音量**，不受原版“�
 .\gradlew.bat runClient --console=plain
 ```
 
-Linux/macOS 使用 `./gradlew test build` 和 `./gradlew runClient`。构建产物为 `build/libs/WSDoG-0.3.1-beta.jar`。仓库包含 Gradle Wrapper，不包含 JDK、运行世界、缓存或第三方测试模组。
+Linux/macOS 使用 `./gradlew test build` 和 `./gradlew runClient`。构建产物为 `build/libs/WSDoG-0.3.1-beta.jar`。Gradle 优先使用 `art/audio/calamity-original/` 中的原件，缺少的音频在构建时从固定的上游提交获取。游戏直接读取 JAR 内的音频。仓库包含 Gradle Wrapper，不包含 JDK、运行世界、缓存或第三方测试模组。
 
 本机已有 `.tools/jdk25/` 时可使用 `scripts/gradle.ps1`；此脚本优先选择项目内 JDK，不修改系统全局 Java。`.run/` 提供 IDEA 入口，首次克隆后需将 Gradle JVM 设为自己的 JDK 25；本机调试路径需要按环境调整。更多说明见 [IDE 启动](docs/development/IDE启动说明.md)。
 
@@ -163,11 +163,11 @@ Linux/macOS 使用 `./gradlew test build` 和 `./gradlew runClient`。构建产�
 
 | 来源 | 作者与用途 |
 | --- | --- |
-| [Terraria Calamity Mod](https://github.com/CalamityTeam/CalamityModPublic) | **Calamity Team**：角色、设定及原作音效参考 |
+| [Terraria Calamity Mod](https://github.com/CalamityTeam/CalamityModPublic) | **Calamity Team**：角色、设定及内置的战斗音效 |
 | [MC Calamity](https://modrinth.com/datapack/mc-calamity) | **[Scourge Nerds](https://modrinth.com/organization/calamity-mc)**：头、身体、尾模型与共用贴图，来源版本 0.2.5，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)；本项目调整尺寸、动画与体节组织，奖杯由头部模型改编 |
 | [Devourer of Gods / DoG](https://www.curseforge.com/minecraft/mc-mods/dog) | **Yuruni**：攻击、召唤仪式和特效节奏参考，参考版本 1.2.0 / 1.21.1 NeoForge hotfix1；未附带其代码和美术资源 |
 | [CalamityCN](https://github.com/Koibumi/CalamityCN/blob/d726ad2b6b98a4c347c7e9ef7ebb232c8794f5c8/Localization/CalamityMod/zh-Hans/Mods.CalamityMod.Status.Boss.hjson) | **灾厄维基汉化组 / Kcovin（Koibumi）**：战斗中央中文台词，保留原文，仅适配分行 |
-| [Calamity Music](https://github.com/CalamityTeam/CalamityModMusicPublic) | **DM DOKURO**：《Scourge of the Universe》《Universal Collapse》，用于独立的可选本地音频包 |
+| [Calamity Music](https://github.com/CalamityTeam/CalamityModMusicPublic) | **DM DOKURO**：《Scourge of the Universe》《Universal Collapse》，分别用于一、二阶段 |
 
 **本项目原创：UI 绘制、血条美术与运行时视觉特效，由 ZX_Wu_Sheng / WSDoG 项目制作。** 上述战斗与演出参考不代表使用了参考 Mod 的 UI 或特效素材。
 
