@@ -3,7 +3,7 @@ package dev.silent.devourer.combat;
 import dev.silent.devourer.entity.DevourerEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** One immutable server route shared by the warning and the actual dash. */
+/** A dash commits to this server-side route at the start of its wind-up. */
 public record DashRoute(Vec3 origin, Vec3 displacement, double speed) {
     public static DashRoute plan(DevourerEntity boss, Vec3 origin, Vec3 target, double speed, double reach) {
         Vec3 direction = target.subtract(origin).normalize();

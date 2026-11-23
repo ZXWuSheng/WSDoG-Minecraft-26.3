@@ -1,5 +1,35 @@
 # 更新日志 / Changelog
 
+## 1.0.0 — 2026-11-23
+
+- 将 `0.3.2-beta` 重新打包为 `WSDoG-1.0.0.jar`，模组菜单中的版本号同步为 `1.0.0`。
+- Repackaged `0.3.2-beta` as `WSDoG-1.0.0.jar`. The in-game mod list now shows `1.0.0`.
+
+## 0.3.2-beta — 2026-11-23 冲刺受击与二阶段 / Dash hitboxes and phase two
+
+- 移除三类特殊冲刺的位置标记，蓄力保留 35 tick。普通追击可转向横移的玩家并贴地追撞，头、身分别判定接触伤害。受玩家命中后，神吞会向一侧游开再接敌，二阶段侧移更久。
+- 同维度的目标失效或返回时立即重选，远距裂隙转移前优先检查附近战斗玩家。
+- 四档的头、身体和尾部受击盒每侧外扩从 2 格增至 3.5 格，冲刺时外扩 5 格。神吞撞击玩家仍按头部 7.2 格和身体 6.1 格宽度判定。
+- 正常、普通、困难二阶段每次灼烧降低 30%，二阶段直伤降低 10%，追击／冲刺速度系数降至 1.25。各档沿用原有攻击间隔，炼狱沿用原有单击伤害。
+- 头、身、尾、火球、激光和灼烧共用每名玩家独立的 20 tick 受伤冷却。体节背部晶核、甲缝和鳍尖局部发光，遮罩沿用原贴图的青色与紫蓝色像素。
+- 头顶两对青色眼睛、口腔的粉色亮纹和双颚内齿的原色高光也会发光。内齿高光随各自的颚开合。
+- 重做出场与转阶段。召唤物飞向神吞实际穿出的裂口，尾节穿过后裂口闭合。转场采用灾厄的青色与品红色门户、三次增强的空间裂纹、内收光环和冲出时的火花。裂隙内壁使用新制星尘材质。
+- 转场和二阶段突袭的裂纹固定在世界中，裂尖依次到达各个分叉。冲出时的亮光沿原有裂纹传播，冲刺尾迹在镜头附近淡出。
+- 第一人称分叉叠加早期的紫色玻璃细纹，冲出后从裂尖向屏边褪去。三次裂响逐拍增强镜头震动，破口、两阶段的冲刺与近身咬合、激光开火各有短促余震。低闪光时镜头平稳。激光、冲刺、触碰、火球和持续灼烧均能对路径上的生物造成伤害。
+- 普通激光沿青色单束掠过梭形亮点，重型激光在紫红双轨间卷起螺旋波和分叉电弧。两者都在发射前以断线标出范围。
+- 冲刺重绘了随双颚张合的品红、青色钩形光刃。起冲拖出两侧光带，在锁定点咬合并向前迸出火花。普通追撞、火球尾焰、命中和灼烧也有各自的特效。
+- Removed the positional markers for all three special dashes. Each still winds up for 35 ticks. Ordinary pursuit now tracks lateral movement and rams grounded players with head and body contact. Player hits can trigger an evasive turn, with a longer turn in phase two.
+- The boss reacquires an eligible player immediately after target loss or a return to the arena, and checks for nearby combatants before relocating to a distant target.
+- All tiers use 3.5 blocks of hitbox padding per side on the head, body and tail, rising to 5 blocks during dashes. The head and body deal contact damage within separate widths of 7.2 and 6.1 blocks.
+- Phase-two burn damage per hit falls by 30% and direct damage by 10% on Normal, Standard and Hard. Pursuit and dash speed use a 1.25 multiplier on these tiers. Attack intervals and Inferno's damage per hit retain their previous values.
+- All Devourer damage, including burn, shares a 20-tick cooldown per player. An emissive mask lights the original cyan and violet-blue pixels on the dorsal crystals, armor seams and fin tips.
+- Two pairs of cyan eyes, pink mouth markings and highlights on the inner teeth now glow in their original colors. The tooth highlights follow each jaw as it opens.
+- Rebuilt both cinematics. The summon item flies into the breach where the Devourer emerges, and the breach closes behind its tail. The transition follows Calamity's cyan and fuchsia portal, three-stage reality crack, contracting halo and burst of sparks. Both scenes use a new star-cloud material.
+- Anchored the transition and phase-two dash fractures in the world. Tips advance through individual forks, and the launch sends light along the existing seams. Dash wisps fade as they approach the camera.
+- First-person edge branches now sit alongside the earlier violet hairline cracks and fade from their tips outward. The three cracks build in strength. The breakthrough, dashes and bites in both phases, and laser ignition each give a short camera shake that decays with distance and time. Low-flash mode keeps the view steady. Dashes, contact, lasers, fireballs and burn can damage other creatures in their path.
+- Short spindles travel down a regular cyan beam. Helical waves and forked arcs cross the heavy laser's twin magenta rails. Both mark their extent with broken lines during windup.
+- Fuchsia and cyan hooks move with the jaws during a dash. Curved wakes trail the head and the jaws snap at the locked aim point, throwing sparks forward. Contact hits, fireball trails, impacts and burn ticks have distinct effects.
+
 ## 0.3.1-beta — 2026-11-19 内置灾厄原声 / Bundled Calamity audio
 
 - 安装 JAR 即可听到 DM DOKURO 的两首神吞阶段曲和 Calamity Team 的 16 个战斗音效文件。音乐沿用敌对生物与总音量设置。

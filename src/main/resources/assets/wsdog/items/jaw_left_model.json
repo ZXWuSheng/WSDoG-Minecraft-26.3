@@ -1,6 +1,9 @@
 {
   "model": {
-    "model": "wsdog:item/jaw_left_model",
-    "type": "minecraft:model"
+    "type": "minecraft:composite",
+    "models": [
+      { "type": "minecraft:model", "model": "wsdog:item/jaw_left_model" },
+      { "type": "minecraft:model", "model": "wsdog:item/jaw_left_inlays" }
+    ]
   }
 }

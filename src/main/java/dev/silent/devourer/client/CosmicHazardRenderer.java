@@ -24,39 +24,55 @@ public final class CosmicHazardRenderer extends EntityRenderer<CosmicHazard, Cos
     public CosmicHazardRenderer(EntityRendererProvider.Context context) { super(context); }
     @Override public State createRenderState() { return new State(); }
     @Override protected AABB getBoundingBoxForCulling(CosmicHazard e, float partial) {
-        if(e.kind()==CosmicHazard.DASH_TRACK)return new AABB(e.position(),e.position().add(e.direction())).inflate(9);
         return e.getBoundingBox().inflate(e.kind() >= CosmicHazard.VORTEX ? 100 : e.kind() == CosmicHazard.LASER ? 56 : 9);
     }
     @Override public void extractRenderState(CosmicHazard e, State s, float partial) {
         super.extractRenderState(e, s, partial); s.kind = e.kind(); s.age = e.age() + partial; s.lifetime = e.lifetime(); s.warning = e.warningTicks(); s.direction = e.direction();
         s.seed=e.getUUID().getLeastSignificantBits();
+        s.intakeAt = e.intakeAt(); s.sealedAt = e.sealedAt();
+        s.phaseTwoWake = e.phaseTwoWake();
+        s.fanShot = e.fanShot();
     }
     @Override public void submit(State s, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
-        if(s.kind==CosmicHazard.DASH_TRACK){DashTrackRenderer.submit(s,pose,collector,camera);return;}
-        if(s.kind==CosmicHazard.FIREBALL||s.kind>=CosmicHazard.VORTEX){ReferenceEffects.submit(s,pose,collector);return;}
+        if (s.kind==CosmicHazard.CHARGE_RING || s.kind==CosmicHazard.CHARGE_BURST) {
+            double distance = Math.sqrt(camera.pos.distanceToSqr(s.x, s.y, s.z));
+            ReferenceEffects.chargeWake(s, pose, collector, .35 + .65 * RiftMesh.ease(3, 15, distance));
+            return;
+        }
+        switch (s.kind) {
+            case CosmicHazard.DASH_BITE -> {
+                DashEffects.bite(s,pose,collector,Math.sqrt(camera.pos.distanceToSqr(s.x,s.y,s.z)));
+                return;
+            }
+            case CosmicHazard.BURST, CosmicHazard.CONTACT_SPARK -> {
+                double distance=Math.sqrt(camera.pos.distanceToSqr(s.x,s.y,s.z));
+                ReferenceEffects.impact(s,pose,collector,.28+.72*RiftMesh.ease(2,8,distance));return;
+            }
+            case CosmicHazard.LASER -> { LaserVolleyRenderer.projectile(s,pose,collector,camera); return; }
+            case CosmicHazard.ARRIVAL_RIFT -> {
+                float closing = 1 - net.minecraft.util.Mth.clamp((s.lifetime - s.age) / CosmicHazard.ARRIVAL_CLOSE_TICKS, 0F, 1F);
+                SkyRift.submit(pose, collector, dev.silent.devourer.entity.SummoningRitual.ARRIVAL + s.age, closing);
+                return;
+            }
+            case CosmicHazard.VORTEX -> { PhaseVortex.submit(s, pose, collector); return; }
+            case CosmicHazard.CRACK -> { PhaseFracture.beat(pose, collector, s.age, (int) s.direction.x); return; }
+            case CosmicHazard.PHASE_BREAK -> { PhaseFracture.phase(pose, collector, PhaseFracture.LAUNCH + s.age); return; }
+            case CosmicHazard.RIFT -> { PhaseFracture.combatRift(s, pose, collector); return; }
+        }
+        if(s.kind==CosmicHazard.FIREBALL) {
+            double distance=Math.sqrt(camera.pos.distanceToSqr(s.x,s.y,s.z));
+            ReferenceEffects.fireball(s,pose,collector,camera.isFirstPerson ? RiftMesh.ease(2.5,15,distance) : 1);
+            return;
+        }
+        if(s.kind>=CosmicHazard.VORTEX){ReferenceEffects.submit(s,pose,collector);return;}
         pose.pushPose();
         if (s.kind == CosmicHazard.PORTAL) {
             Vec3 d = s.direction.normalize();
             pose.rotate(new Quaternionf().rotationTo(0, 0, 1, (float)d.x, (float)d.y, (float)d.z));
             pose.scale(1.5F, 1.5F, 1.5F);
-        } else if (s.kind == CosmicHazard.LASER) {
-            Vec3 d = s.direction.lengthSqr() < .001 ? new Vec3(0, 0, 1) : s.direction.normalize();
-            pose.rotate(new Quaternionf().rotationTo(0, 1, 0, (float)d.x, (float)d.y, (float)d.z));
-            if (s.age >= s.warning) pose.translate(0, -CosmicHazard.LASER_LENGTH, 0);
         }
         collector.submitCustomGeometry(pose, RenderTypes.beaconBeam(BEAM, true), (p, b) -> {
-            if (s.kind == CosmicHazard.LASER) {
-                boolean active = s.age >= s.warning;
-                float progress = Math.min(1, s.age / s.warning);
-                float length = active ? CosmicHazard.LASER_LENGTH : 54;
-                beam(p, b, active ? .46F : .025F, length, active ? 0x45B35AFF : 0x707F79FF, s.age);
-                beam(p, b, active ? .24F : .012F, length, active ? 0xDDC878FF : 0xBB83DEFF, s.age);
-                if (active) beam(p, b, .075F, length, 0xFFFFEEFF, s.age);
-                else {
-                    sphere(p, b, .12F + progress * .24F, 0xCCEEA5FF);
-                    ring(p, b, .35F + progress * .3F, .4F + progress * .3F, 0xCC71F7FF, s.age, true);
-                }
-            } else if (s.kind == CosmicHazard.PORTAL) {
+            if (s.kind == CosmicHazard.PORTAL) {
                 float open = Math.max(0, Math.min(1, Math.min(s.age / 15, (s.lifetime - s.age) / 12)));
                 ring(p, b, 2.2F * open, 3.4F * open, 0x407C2CD7, s.age, false);
                 ring(p, b, 2.35F * open, 2.65F * open, 0xEE7AEFFF, -s.age, false);
@@ -71,10 +87,6 @@ public final class CosmicHazardRenderer extends EntityRenderer<CosmicHazard, Cos
                     vertex(p,b,x-size,y+size,-.02F,0,1,0xFFE6BCFF); vertex(p,b,x+size,y+size,-.02F,1,1,0xFFE6BCFF);
                     vertex(p,b,x+size,y-size,-.02F,1,0,0xFFE6BCFF); vertex(p,b,x-size,y-size,-.02F,0,0,0xFFE6BCFF);
                 }
-            } else if (s.kind == CosmicHazard.BURST) {
-                float radius = .2F + s.age * .19F;
-                int alpha = (int)((ClientConfig.LOW_FLASH.get() ? 65 : 150) * Math.max(0, 1 - s.age / s.lifetime));
-                ring(p, b, radius, radius + .25F, (alpha << 24) | 0xC577FF, s.age, true);
             } else {
                 float pulse = ClientConfig.LOW_FLASH.get() ? 0 : (float)Math.sin(s.age * .4) * .06F;
                 sphere(p, b, .44F + pulse, 0x65B74EEB);
@@ -86,8 +98,8 @@ public final class CosmicHazardRenderer extends EntityRenderer<CosmicHazard, Cos
         pose.popPose();
         // Soft radial halos are camera-facing and depth-tested, so brightness is visible without a shader pack.
         pose.pushPose(); pose.rotate(camera.orientation);
-        float radius = s.kind == CosmicHazard.PORTAL ? 5.5F : s.kind == CosmicHazard.BURST ? .8F + s.age * .18F : 1.4F;
-        int tint = s.kind == CosmicHazard.PORTAL ? 0x307A35D8 : s.kind == CosmicHazard.BURST ? 0x509968EA : 0x99B388FF;
+        float radius = s.kind == CosmicHazard.PORTAL ? 5.5F : 1.4F;
+        int tint = s.kind == CosmicHazard.PORTAL ? 0x307A35D8 : 0x99B388FF;
         if (ClientConfig.LOW_FLASH.get()) tint = (tint & 0x00FFFFFF) | 0x30000000;
         float fade = Math.max(0, Math.min(1, (s.lifetime - s.age) / 12F));
         tint = (tint & 0x00FFFFFF) | ((int)((tint >>> 24) * fade) << 24);
@@ -97,14 +109,6 @@ public final class CosmicHazardRenderer extends EntityRenderer<CosmicHazard, Cos
             vertex(p,b,radius,radius,0,1,0,color); vertex(p,b,-radius,radius,0,0,0,color);
         });
         pose.popPose();
-    }
-    private static void beam(PoseStack.Pose p, VertexConsumer b, float r, float height, int color, float age) {
-        for (int i = 0; i < 12; i++) {
-            double a = i * Math.PI / 6, c = (i + 1) * Math.PI / 6;
-            float x1 = (float)Math.cos(a)*r, z1 = (float)Math.sin(a)*r, x2 = (float)Math.cos(c)*r, z2 = (float)Math.sin(c)*r;
-            vertex(p,b,x1,0,z1,0,0,color); vertex(p,b,x1,height,z1,0,1,color);
-            vertex(p,b,x2,height,z2,1,1,color); vertex(p,b,x2,0,z2,1,0,color);
-        }
     }
     private static void ring(PoseStack.Pose p, VertexConsumer b, float inner, float outer, int color, float age, boolean ground) {
         for (int i=0;i<48;i++) {
@@ -134,5 +138,11 @@ public final class CosmicHazardRenderer extends EntityRenderer<CosmicHazard, Cos
     private static void sphereVertex(PoseStack.Pose p, VertexConsumer b, float r, double lat, double lon, int color) {
         vertex(p,b,(float)(r*Math.sin(lat)*Math.cos(lon)),(float)(r*Math.cos(lat)),(float)(r*Math.sin(lat)*Math.sin(lon)),.5F,.5F,color);
     }
-    public static final class State extends EntityRenderState { int kind, lifetime, warning; float age; long seed; Vec3 direction = Vec3.ZERO; }
+    public static final class State extends EntityRenderState {
+        int kind, lifetime, warning, intakeAt, sealedAt;
+        float age;
+        long seed;
+        boolean phaseTwoWake, fanShot;
+        Vec3 direction = Vec3.ZERO;
+    }
 }

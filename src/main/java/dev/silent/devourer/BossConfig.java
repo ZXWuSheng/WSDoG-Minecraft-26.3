@@ -29,7 +29,7 @@ public final class BossConfig {
         BODY_DAMAGE = b.defineInRange("bodyContactDamage", 12.0, 0.0, 1000.0);
         FIREBALL_DAMAGE = b.comment("Phase-one direct damage before difficulty and player defenses.").defineInRange("fireballDamage",40.0,0.0,1000.0);
         LASER_DAMAGE = b.comment("Phase-one beam damage; the large beam multiplies this by 1.75.").defineInRange("laserDamage",60.0,0.0,1000.0);
-        BURN_DAMAGE = b.comment("Endgame magic damage baseline per 10 ticks for five seconds: Hard x0.5, Inferno x4/3; no phase/challenge multiplier.").defineInRange("burnDamage",3.0,0.0,100.0);
+        BURN_DAMAGE = b.comment("Magic damage per successful burn pulse over five seconds. All boss damage shares a 20-tick interval per player. Hard x0.5 (phase two x0.7), Inferno x4/3.").defineInRange("burnDamage",3.0,0.0,100.0);
         BODY_DAMAGE_TAKEN = b.comment("Body damage received baseline after attack normalization. Hard x1.5 (capped at 1), Inferno unchanged. Head and tail take full damage.").defineInRange("bodyDamageTaken",.4,0.0,1.0);
         ARMOR_WEAR_LIMIT = b.comment("Maximum durability loss per armor piece from one boss hit, before Unbreaking. Does not change health damage.").defineInRange("armorWearLimit",2.0,0.0,20.0);
         LASER_WARNING_TICKS = b.comment("Base laser telegraph duration before phase/health multipliers.").defineInRange("laserWarningTicks", 24, 12, 120);

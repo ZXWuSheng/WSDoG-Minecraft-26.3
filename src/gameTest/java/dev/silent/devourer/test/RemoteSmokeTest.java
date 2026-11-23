@@ -38,13 +38,16 @@ final class RemoteSmokeTest {
         }catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
     }
     private static void capture(Minecraft mc,String tag){
-        if(net.neoforged.fml.ModList.get().isLoaded("iris"))try{
+        if(net.neoforged.fml.ModList.get().isLoaded("iris")) System.out.println("WSDOG_REMOTE shader="+activeShaderPack());
+        QaPerformance.report(tag);Screenshot.grab(mc.gameDirectory,"remote-"+tag+".png",mc.gameRenderer.mainRenderTarget(),1,m->{});System.out.println("WSDOG_REMOTE scene="+tag+" fps="+mc.getFps()+" music="+BossMusic.activeStage()+" server="+mc.getCurrentServer().ip);
+    }
+    static String activeShaderPack(){
+        try {
             var iris=Class.forName("net.irisshaders.iris.Iris");var api=Class.forName("net.irisshaders.iris.api.v0.IrisApi");
             require((boolean)api.getMethod("isShaderPackInUse").invoke(api.getMethod("getInstance").invoke(null)),"Iris silently disabled shaders");
             require(((Optional<?>)iris.getMethod("getStoredError").invoke(null)).isEmpty(),"Iris stored a shader compilation error");
-            System.out.println("WSDOG_REMOTE shader="+iris.getMethod("getCurrentPackName").invoke(null));
+            return String.valueOf(iris.getMethod("getCurrentPackName").invoke(null));
         }catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
-        QaPerformance.report(tag);Screenshot.grab(mc.gameDirectory,"remote-"+tag+".png",mc.gameRenderer.mainRenderTarget(),1,m->{});System.out.println("WSDOG_REMOTE scene="+tag+" fps="+mc.getFps()+" music="+BossMusic.activeStage()+" server="+mc.getCurrentServer().ip);
     }
     private static void require(boolean b,String text){if(!b)throw new IllegalStateException(text);}
 }

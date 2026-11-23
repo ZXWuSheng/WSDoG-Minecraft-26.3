@@ -9,6 +9,10 @@ public enum BossDifficulty {
     public String translation() { return "difficulty.wsdog." + key; }
     public static BossDifficulty byId(int id) { return id >= 0 && id < values().length ? values()[id] : NORMAL; }
 
+    public float phaseTwoDamageMultiplier() { return this == INFERNO ? 1.5F : 1.35F; }
+    public float phaseTwoBurnMultiplier() { return this == INFERNO ? 1 : .7F; }
+    public double phaseTwoSpeedMultiplier() { return this == INFERNO ? 1.3 : 1.25; }
+
     public Stats snapshot() {
         return switch (this) {
             // Vanilla iron equipment and 20 player HP; body hits must remain useful.

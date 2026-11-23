@@ -13,7 +13,7 @@ import net.minecraft.world.level.GameType;
 
 /** Exercises Minecraft's damage pipeline with actual unenchanted iron equipment. */
 final class IronBalanceGameTest {
-    static void check(GameTestHelper h, ServerPlayer player) {
+    static void check(GameTestHelper h, ServerPlayer player, Runnable done) {
         var level = player.level();
         var previousDifficulty = level.getDifficulty();
         var boss = new DevourerEntity(DevourerMod.BOSS.get(), level);
@@ -50,17 +50,35 @@ final class IronBalanceGameTest {
                     }
                 }
             }
-            player.setHealth(20); GodslayerBurn.apply(player, stats.burn());
-            // Isolate all ten DOT ticks: no invulnerability frames or regeneration hide the maximum loss.
-            for (int tick = 100; tick > 0; tick--) if (DevourerMod.GODSLAYER_BURN.get().shouldApplyEffectTickThisTick(tick, 0)) {
-                player.damageCooldownTime = 0;
-                DevourerMod.GODSLAYER_BURN.get().applyEffectTick(level, player, 0);
-            }
-            h.assertTrue(Math.abs(20 - player.getHealth() - 2.5F) < .02F, "Iron full-duration burn exceeded 2.5 HP");
-            System.out.println("WSDOG_IRON passed direct_cases=20 burn_total=2.5 full_survival_run=false");
         } finally {
             level.getServer().setDifficulty(previousDifficulty, true);
-            player.removeAllEffects(); player.setGameMode(GameType.CREATIVE); boss.discard();
+            boss.discard();
         }
+        player.getFoodData().setFoodLevel(10);
+        checkBurn(h, player, stats.burn(), () ->
+                checkBurn(h, player, stats.burn() * BossDifficulty.NORMAL.phaseTwoBurnMultiplier(), () -> {
+                    player.setGameMode(GameType.CREATIVE);
+                    System.out.println("WSDOG_IRON direct_cases=20 phase1_burn_cap=1.25 phase2_burn_cap=0.875");
+                    done.run();
+                }));
+    }
+
+    private static void checkBurn(GameTestHelper h, ServerPlayer player, float damage, Runnable next) {
+        player.setHealth(20);
+        GodslayerBurn.apply(player, damage);
+        // Embedded clients do not send movement packets to tick effects. Advance each due pulse on real server time.
+        for (int elapsed = 0; elapsed < 100; elapsed++) {
+            if (DevourerMod.GODSLAYER_BURN.get().shouldApplyEffectTickThisTick(100 - elapsed, 0))
+                h.runAfterDelay(1 + elapsed, () -> {
+                    player.damageCooldownTime = 0;
+                    DevourerMod.GODSLAYER_BURN.get().applyEffectTick(player.level(), player, 0);
+                });
+        }
+        h.runAfterDelay(101, () -> {
+            float lost = 20 - player.getHealth();
+            h.assertTrue(Math.abs(lost - 5 * damage) < .02F, "Five-second burn damage: " + lost + ", expected " + 5 * damage);
+            player.removeEffect(DevourerMod.GODSLAYER_BURN);
+            next.run();
+        });
     }
 }

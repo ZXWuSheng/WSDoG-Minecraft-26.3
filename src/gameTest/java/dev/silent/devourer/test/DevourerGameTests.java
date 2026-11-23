@@ -1,11 +1,14 @@
 package dev.silent.devourer.test;
 
 import dev.silent.devourer.BossConfig;
+import dev.silent.devourer.BossDifficulty;
+import dev.silent.devourer.BossDimensions;
 import dev.silent.devourer.BossEvents;
 import dev.silent.devourer.DevourerMod;
 import dev.silent.devourer.entity.DevourerEntity;
 import dev.silent.devourer.entity.DevourerSegment;
 import dev.silent.devourer.entity.CosmicHazard;
+import dev.silent.devourer.menu.DifficultyMenu;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -47,6 +50,9 @@ public final class DevourerGameTests {
         FUNCTIONS.register("base_lifecycle", () -> DevourerGameTests::lifecycle);
         FUNCTIONS.register("difficulty", () -> DifficultyGameTest::run);
         FUNCTIONS.register("dash_tracks", () -> DashTrackGameTest::run);
+        FUNCTIONS.register("pursuit_contact", () -> PursuitGameTest::run);
+        FUNCTIONS.register("shared_damage", () -> SharedDamageGameTest::run);
+        FUNCTIONS.register("mob_damage", () -> MobDamageGameTest::run);
         FUNCTIONS.register("large_hitboxes", () -> ArrowHitboxGameTest::run);
         FUNCTIONS.register("combat_damage", () -> CombatDamageGameTest::run);
         FUNCTIONS.register("endgame_health", () -> EndgameHealthGameTest::run);
@@ -59,6 +65,10 @@ public final class DevourerGameTests {
     private static void register(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(DevourerMod.id("test_environment"), new TestEnvironmentDefinition.SetDifficulty(Difficulty.NORMAL));
         if (Boolean.getBoolean("devourer.qaDifficulty")) {
+            event.registerTest(DevourerMod.id("mob_damage"), new FunctionGameTestInstance(
+                    ResourceKey.create(Registries.TEST_FUNCTION, DevourerMod.id("mob_damage")), new TestData<>(env, DevourerMod.id("empty"), 240, 0, true)));
+            event.registerTest(DevourerMod.id("shared_damage"), new FunctionGameTestInstance(
+                    ResourceKey.create(Registries.TEST_FUNCTION, DevourerMod.id("shared_damage")), new TestData<>(env, DevourerMod.id("empty"), 180, 0, true)));
             event.registerTest(DevourerMod.id("difficulty"), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, DevourerMod.id("difficulty")), new TestData<>(env, DevourerMod.id("empty"), 1600, 0, true)));
             return;
@@ -91,6 +101,9 @@ public final class DevourerGameTests {
             return;
         }
         if(Boolean.getBoolean("devourer.qaDash")) {
+            event.registerTest(DevourerMod.id("pursuit_contact"),new FunctionGameTestInstance(
+                    ResourceKey.create(Registries.TEST_FUNCTION,DevourerMod.id("pursuit_contact")),
+                    new TestData<>(env,DevourerMod.id("empty"),650,0,true)));
             event.registerTest(DevourerMod.id("dash_tracks"),new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION,DevourerMod.id("dash_tracks")),
                     new TestData<>(env,DevourerMod.id("empty"),2400,0,true)));
@@ -147,7 +160,8 @@ public final class DevourerGameTests {
             boss.damageCooldownTime = 0;
             boss.segments().getFirst().hurtServer(level, level.damageSources().playerAttack(player), 20);
             h.assertTrue(boss.segments().getFirst().hitFlash()&&!boss.hitFlash()&&boss.segments().stream().skip(1).noneMatch(DevourerSegment::hitFlash),"Body hit flashed other parts");
-            h.assertTrue(Math.abs(boss.getHealth() - health + 8) < 0.01, "Body damage not reduced to 40 percent");
+            float bodyDamage = 20 * BossDifficulty.HARD.snapshot().bodyTaken();
+            h.assertTrue(Math.abs(health - boss.getHealth() - bodyDamage) < 0.01, "Body damage did not use the Hard preset");
             boss.hurtServer(level, level.damageSources().playerAttack(player), 20);
             h.assertTrue(boss.hitFlash(),"Head hit did not flash head");
             h.assertTrue(Math.abs(boss.getHealth() - health + 20) < 0.01, "Same-tick body/head damage multiplied");
@@ -161,11 +175,11 @@ public final class DevourerGameTests {
             Arrow tailArrow = shoot(level, player, boss.segments().getLast());
             h.runAfterDelay(10, () -> {
                 h.assertTrue(boss.getHealth() < beforeArrow, "A real arrow did not hit the tail: ticks=" + tailArrow.tickCount + " pos=" + tailArrow.position() + " target=" + boss.segments().getLast().position());
+                h.assertTrue(!boss.segments().getFirst().hitFlash(), "Part damage flash never expired");
                 boss.damageCooldownTime = 0;
                 float beforeHeadArrow = boss.getHealth();
                 var headArrow=shoot(level, player, boss);
                 h.runAfterDelay(10, () -> {
-                    h.assertTrue(boss.segments().getFirst().hitFlash()==false,"Part damage flash never expired");
                     h.assertTrue(boss.getHealth() < beforeHeadArrow, "A real arrow did not hit the head: arrow="+headArrow.position()+" removed="+headArrow.isRemoved()+" box="+boss.getBoundingBox()+" cooldown="+boss.damageCooldownTime);
                     List<DevourerSegment> parts = boss.segments();
                     boss.damageCooldownTime = 0;
@@ -223,7 +237,7 @@ public final class DevourerGameTests {
     private static void validateGeometry(GameTestHelper h) {
         // Include pitched/rotated model corners, not only the registered static width.
         for(boolean head:new boolean[]{false,true})for(int yaw=0;yaw<360;yaw+=30)for(int pitch=-90;pitch<=90;pitch+=30){
-            var box=dev.silent.devourer.BossDimensions.bounds(Vec3.ZERO,yaw,pitch,head).deflate(.79);
+            var box=BossDimensions.bounds(Vec3.ZERO,yaw,pitch,head).deflate(BossDimensions.HIT_PADDING-.01);
             double hx=head?1.27056:.677887,loZ=head?-1.353274:-.50892,hiZ=head?.46875:.73383;
             var matrix=new org.joml.Matrix4f().rotateY((float)Math.toRadians(180-yaw)).rotateX((float)Math.toRadians(-pitch));
             for(double x:new double[]{-hx,hx})for(double y:new double[]{-.3,head?.2625:.325})for(double z:new double[]{loZ,hiZ}){
@@ -302,7 +316,7 @@ public final class DevourerGameTests {
             }
         };
         h.runAfterDelay(15, () -> {
-            h.assertTrue(Math.abs(boss.battleMaxHealth() - BossConfig.HEALTH.get() * 1.6) < .1, "Two-player health scale wrong");
+            h.assertTrue(Math.abs(boss.battleMaxHealth() - BossDifficulty.HARD.snapshot().health() * 1.6) < .1, "Two-player health scale wrong");
             h.assertTrue(!boss.shouldBeSaved() && boss.segments().stream().noneMatch(Entity::shouldBeSaved), "Battle entities can persist as orphans");
             boss.hurtServer(level, level.damageSources().playerAttack(first), 16);
             boss.damageCooldownTime = 0;
@@ -417,6 +431,8 @@ public final class DevourerGameTests {
         var level=arena(h);var player=arenaPlayer(h,"dog-ritual",new Vec3(96,15,80),true);
         player.setItemInHand(InteractionHand.MAIN_HAND,DevourerMod.COSMIC_WORM.toStack());
         DevourerMod.COSMIC_WORM.get().use(level,player,InteractionHand.MAIN_HAND);
+        h.assertTrue(player.containerMenu instanceof DifficultyMenu menu && menu.clickMenuButton(player, BossDifficulty.NORMAL.ordinal()),
+                "Selecting Normal did not start the ritual");
         h.assertTrue(findBoss(level)==null,"Summon skipped the preparation ceremony");
         h.assertTrue(player.getMainHandItem().getCount()==1,"Ritual consumed the reusable summon");
         h.assertTrue(DevourerEntity.trySummon(level,player)!=null,"Duplicate summon during preparation accepted");
@@ -443,12 +459,16 @@ public final class DevourerGameTests {
     }
     private static Arrow shoot(ServerLevel level, ServerPlayer owner, Entity target) {
         Arrow arrow = new Arrow(EntityTypes.ARROW, level);
-        var box=target.getBoundingBox();var center=box.getCenter();
-        arrow.setPos(box.maxX+3,center.y,center.z);
+        var box = target.getBoundingBox();
+        var center = box.getCenter();
+        // Approach the head from the front to avoid grazing overlapping body boxes first.
+        Vec3 outward = target instanceof DevourerEntity ? target.getLookAngle() : new Vec3(1, 0, 0);
+        Vec3 edge = box.clip(center.add(outward.scale(40)), center).orElseThrow();
+        arrow.setPos(edge.add(outward.scale(3)));
         arrow.setOwner(owner);
         arrow.setNoGravity(true);
         arrow.setBaseDamage(8);
-        arrow.setDeltaMovement(-1, 0, 0);
+        arrow.setDeltaMovement(outward.scale(-1));
         level.addFreshEntity(arrow);
         return arrow;
     }

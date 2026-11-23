@@ -6,6 +6,10 @@ import dev.silent.devourer.BossDimensions;
 import dev.silent.devourer.BossProgress;
 import dev.silent.devourer.BossSounds;
 import dev.silent.devourer.DevourerMod;
+import dev.silent.devourer.combat.BossTargeting;
+import dev.silent.devourer.combat.DashRoute;
+import dev.silent.devourer.combat.DevourerDamage;
+import dev.silent.devourer.combat.ReferenceFight;
 import dev.silent.devourer.math.DistanceTrail;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,6 +26,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
@@ -32,14 +37,14 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 public final class DevourerEntity extends Monster {
     public enum Phase { ARRIVING, ORBIT, WINDUP, CHARGE, RECOVER, TRANSITION, PORTAL, LASERS, BARRAGE, CAGE, AGGRESSIVE, MAELSTROM }
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Optional<BlockPos>> ARRIVAL_MOUTH = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     public static final double SEGMENT_SPACING = BossDimensions.SPACING;
     private static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DIFFICULTY = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.INT);
@@ -58,9 +63,8 @@ public final class DevourerEntity extends Monster {
     private final List<DevourerSegment> segments = new ArrayList<>();
     private final List<CosmicHazard> hazards = new ArrayList<>();
     private final List<LaserVolleyEntity> volleys = new ArrayList<>();
-    private final dev.silent.devourer.combat.ReferenceFight fight = new dev.silent.devourer.combat.ReferenceFight(this);
+    private final ReferenceFight fight = new ReferenceFight(this);
     private final DistanceTrail trail = new DistanceTrail(SEGMENT_SPACING * 52);
-    private final Map<UUID, Integer> lastContact = new HashMap<>();
     private final java.util.Set<ChunkPos> battleChunks = new java.util.HashSet<>();
     private int phaseTicks;
     private int absentTicks;
@@ -71,14 +75,18 @@ public final class DevourerEntity extends Monster {
     private Vec3 arenaCenter;
     private final java.util.Set<UUID> contributors = new java.util.HashSet<>();
     private float partDamageMultiplier = 1;
-    private final dev.silent.devourer.combat.BossTargeting targeting=new dev.silent.devourer.combat.BossTargeting();
+    private final BossTargeting targeting = new BossTargeting();
     private final java.util.Set<java.util.UUID> combatants=new java.util.HashSet<>();
     private Player combatTarget;
     private int absenceLimit;
     public Player battleTarget(){return combatTarget;}
+    public DashRoute committedDash() { return fight.committedDash(); }
     private boolean deathEffectsHandled;
     private static final EntityDataAccessor<Long> HEAD_HIT_AT = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> DASH_BITE_AT = SynchedEntityData.defineId(DevourerEntity.class, EntityDataSerializers.LONG);
     private float jawAngle = 5, previousJawAngle = 5;
+    private int visualWindupTicks;
+    private float dashLight, previousDashLight;
     private Vec3 velocity = new Vec3(0, 0, 0.3);
     private Vec3 chargeDirection = new Vec3(0, 0, 1);
 
@@ -102,17 +110,21 @@ public final class DevourerEntity extends Monster {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(PHASE, Phase.ARRIVING.ordinal());
+        builder.define(ARRIVAL_MOUTH, Optional.empty());
         builder.define(STAGE, 1);
         builder.define(DIFFICULTY, BossDifficulty.HARD.ordinal());
         builder.define(CHARGE_TELL, 0); builder.define(TRANSITION_STEP, 0); builder.define(COLLAPSE_MUSIC, false);
         builder.define(VORTEX_X, 0F); builder.define(VORTEX_Y, 0F); builder.define(VORTEX_Z, 0F);
         builder.define(QUOTE, 0); builder.define(QUOTE_SEQUENCE, 0);builder.define(QUOTE_AGE,200);
         builder.define(HEAD_HIT_AT,-1000L);
+        builder.define(DASH_BITE_AT,-1000L);
     }
 
     public Phase phase() { return Phase.values()[entityData.get(PHASE)]; }
     public boolean hitFlash() { long age=level().getGameTime()-entityData.get(HEAD_HIT_AT); return age>=0&&age<8; }
-    @Override protected AABB makeBoundingBox(Vec3 position) { return BossDimensions.bounds(position,getYRot(),getXRot(),true); }
+    @Override protected AABB makeBoundingBox(Vec3 position) {
+        return BossDimensions.bounds(position, getYRot(), getXRot(), true, chargeTell() == 2);
+    }
     public int stage() { return entityData.get(STAGE); }
     public int phaseTicks() { return phaseTicks; }
     public List<CosmicHazard> hazards() { return List.copyOf(hazards); }
@@ -125,7 +137,8 @@ public final class DevourerEntity extends Monster {
         if (initialized) throw new IllegalStateException("An active encounter cannot change difficulty");
         entityData.set(DIFFICULTY, tier.ordinal()); encounterStats = stats;
     }
-    public float attackDamage(float base) { return base * (phaseTwo() ? 1.5F : 1); }
+    public float attackDamage(float base) { return base * (phaseTwo() ? difficulty().phaseTwoDamageMultiplier() : 1); }
+    public float burnDamage() { return stats().burn() * (phaseTwo() ? difficulty().phaseTwoBurnMultiplier() : 1); }
     public boolean phaseTwo() { return stage() > 1; }
     public int musicStage() { return entityData.get(COLLAPSE_MUSIC) || phaseTwo() ? 2 : 1; }
     public int quote() { return entityData.get(QUOTE); }
@@ -140,6 +153,12 @@ public final class DevourerEntity extends Monster {
     public void chargeTell(int tell) { entityData.set(CHARGE_TELL,tell); }
     public int transitionStep() { return entityData.get(TRANSITION_STEP); }
     public void transitionStep(int value) { entityData.set(TRANSITION_STEP,value); }
+    public boolean behindArrivalMouth(Vec3 part) {
+        var mouth = entityData.get(ARRIVAL_MOUTH);
+        return mouth.isPresent() && part.subtract(Vec3.atCenterOf(mouth.get())).dot(SummoningRitual.SKY_DIRECTION) > 2;
+    }
+    void finishEmerging() { entityData.set(ARRIVAL_MOUTH, Optional.empty()); }
+    boolean tailHasEmerged() { return !segments.isEmpty() && !behindArrivalMouth(segments.getLast().position()); }
     public Vec3 transitionCenter() { return new Vec3(entityData.get(VORTEX_X),entityData.get(VORTEX_Y),entityData.get(VORTEX_Z)); }
     public void transitionCenter(Vec3 pos) { entityData.set(VORTEX_X,(float)pos.x);entityData.set(VORTEX_Y,(float)pos.y);entityData.set(VORTEX_Z,(float)pos.z); }
     public Vec3 motion() { return velocity; }
@@ -148,9 +167,12 @@ public final class DevourerEntity extends Monster {
     public void trackVolley(LaserVolleyEntity volley) { volleys.add(volley); }
     public CosmicHazard effect(int kind,Vec3 pos,Vec3 direction,int life) { var fx=CosmicHazard.spawn(this,kind,pos,direction,life);hazards.add(fx);return fx; }
     public void fireball(Vec3 pos,Vec3 direction) {
+        fireball(pos,direction,false);
+    }
+    public void fireball(Vec3 pos,Vec3 direction,boolean fanShot) {
         var active=hazards.stream().filter(h->h.kind()==CosmicHazard.FIREBALL&&!h.isRemoved()).toList();
         if(active.size()>=48)active.getFirst().discard();
-        effect(CosmicHazard.FIREBALL,pos,direction,140);
+        hazards.add(CosmicHazard.spawn(this,CosmicHazard.FIREBALL,pos,direction,140,fanShot));
     }
     public void emerge(Vec3 exit,Vec3 direction) {
         if(level() instanceof ServerLevel server)holdChunk(server,exit);
@@ -161,6 +183,12 @@ public final class DevourerEntity extends Monster {
     public List<DevourerSegment> segments() { return List.copyOf(segments); }
     public int heldChunkCount() { return battleChunks.size(); }
     public float jawOpening(float partialTick) { return Mth.lerp(partialTick, previousJawAngle, jawAngle); }
+    public float dashLight(float partialTick) { return Mth.lerp(partialTick, previousDashLight, dashLight); }
+    public void dashBite(Vec3 mouth, Vec3 direction) {
+        entityData.set(DASH_BITE_AT, level().getGameTime());
+        effect(CosmicHazard.DASH_BITE, mouth, direction, 24);
+    }
+    public float windupProgress(float partialTick) { return Mth.clamp((visualWindupTicks+partialTick)/ReferenceFight.DASH_WINDUP_TICKS,0,1); }
     @Override public boolean shouldBeSaved() { return false; }
     @Override public boolean isPushable() { return false; }
     @Override public boolean isPushedByFluid() { return false; }
@@ -226,14 +254,17 @@ public final class DevourerEntity extends Monster {
         return null;
     }
     public static void arriveFromRitual(ServerLevel level, Player player, Vec3 anchor, BossDifficulty tier, BossDifficulty.Stats stats) {
-        double height=Math.min(90,Math.max(16,level.getMaxY()-16-anchor.y));
-        Vec3 direction=SummoningRitual.SKY_DIRECTION;
-        Vec3 spawn=anchor.add(direction.scale(height/direction.y));
+        Vec3 spawn = SummoningRitual.arrivalPosition(level, anchor);
         DevourerEntity head=new DevourerEntity(DevourerMod.BOSS.get(),level);
         head.configureDifficulty(tier, stats);
+        head.entityData.set(ARRIVAL_MOUTH, Optional.of(BlockPos.containing(spawn)));
         head.setPos(spawn);head.arenaCenter=player.position();head.motion(anchor.subtract(spawn).normalize().scale(.65));
         faceMovement(head,head.motion());head.setTarget(player);
-        if(level.addFreshEntity(head)){head.holdChunk(level,spawn);head.announce(1);head.playSound(BossSounds.SPAWN.get(),2,1);}
+        if (level.addFreshEntity(head)) {
+            head.effect(CosmicHazard.ARRIVAL_RIFT, spawn, SummoningRitual.SKY_DIRECTION, CosmicHazard.ARRIVAL_MAX_TICKS);
+            head.announce(1);
+            head.playSound(BossSounds.SPAWN.get(), 2, 1);
+        }
     }
 
     @Override public void tick() {
@@ -245,8 +276,15 @@ public final class DevourerEntity extends Monster {
             case CHARGE -> 40;
             default -> 5 + (float)Math.sin(tickCount * .12) * 3;
         };
-        jawAngle += (targetJaw - jawAngle) * .3F;
-        if (!(level() instanceof ServerLevel server)) return;
+        long biteAge = level().getGameTime() - entityData.get(DASH_BITE_AT);
+        boolean biting = biteAge >= 0 && biteAge < 5;
+        jawAngle += ((biting ? -12F : targetJaw) - jawAngle) * (biting ? .67F : .3F);
+        if (!(level() instanceof ServerLevel server)) {
+            visualWindupTicks=chargeTell()==1 ? Math.min(ReferenceFight.DASH_WINDUP_TICKS,visualWindupTicks+1) : 0;
+            previousDashLight = dashLight;
+            dashLight = chargeTell() == 2 ? Math.min(1, dashLight + .6F) : Math.max(0, dashLight - .10F);
+            return;
+        }
         if(quoteAge()<200)entityData.set(QUOTE_AGE,quoteAge()+1);
         if (!isAlive()) { bossBar.setProgress(0); return; }
         if (server.getDifficulty() == Difficulty.PEACEFUL) { discard(); return; }
@@ -257,19 +295,24 @@ public final class DevourerEntity extends Monster {
         bossBar.setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0, 1));
         bossBar.setName(getDisplayName());
         if (isNoAi()) return;
-        Player target = targeting.select(server,position(),tickCount,chargeTell()!=0);
-        if(combatTarget!=null&&combatTarget!=target&&chargeTell()!=0)fight.cancelDash();
-        combatTarget=target;
+        boolean routeLocked = committedDash() != null;
+        Player target = targeting.select(server, position(), tickCount, routeLocked);
+        if (target != combatTarget) {
+            if (combatTarget != null) fight.cancelDash();
+            combatTarget = target;
+            if (target != null) combatants.add(target.getUUID());
+        }
+        Player nativeTarget = target != null && target.isCreative() ? null : target;
+        if (getTargetUnchecked() != nativeTarget) setTarget(nativeTarget);
         if (target == null) {
-            setTarget(null);
-            fight.cancelDash();
-            if(absentTicks==0)clearHazards();
-            boolean changedDimension=combatants.stream().map(server.getServer().getPlayerList()::getPlayer)
-                    .anyMatch(p->p!=null&&p.isAlive()&&p.level()!=server);
-            if(absentTicks==0)absenceLimit=BossConfig.ABANDON_TICKS.get();
-            if(changedDimension)absenceLimit=Math.max(absenceLimit,BossConfig.DIMENSION_RETURN_TICKS.get());
-            // Keep the granted grace until reacquisition; the returning player may arrive
-            // between the 20-tick scans and must not immediately shrink it back to 10 seconds.
+            if (absentTicks == 0) {
+                fight.cancelDash();
+                clearHazards();
+                absenceLimit = BossConfig.ABANDON_TICKS.get();
+            }
+            int returnLimit = BossConfig.DIMENSION_RETURN_TICKS.get();
+            if (absenceLimit < returnLimit && combatants.stream().map(server.getServer().getPlayerList()::getPlayer)
+                    .anyMatch(p -> p != null && p.isAlive() && p.level() != server)) absenceLimit = returnLimit;
             if (++absentTicks >= absenceLimit) { discard(); return; }
             // Slow orbit around the encounter, without contact damage or a climb to the ceiling.
             Vec3 waiting=arenaCenter.add(Math.cos(tickCount*.015)*28,20,Math.sin(tickCount*.015)*28);
@@ -277,10 +320,8 @@ public final class DevourerEntity extends Monster {
         } else {
             if(absentTicks>0){contactGrace=Math.max(contactGrace,40);fight.resetForRetarget();}
             absentTicks = 0;
-            setTarget(target);
-            combatants.add(target.getUUID());
             arenaCenter=target.position();
-            if(distanceToSqr(target)>512D*512&&chargeTell()==0)relocateToTarget(server,target);
+            if (distanceToSqr(target) > BossTargeting.RIFT_DISTANCE_SQR && committedDash() == null) relocateToTarget(server,target);
             if (stage()==2 && getHealth()/getMaxHealth()<=.3F) {entityData.set(STAGE,3);announce(4);}
             fight.tick(target);
         }
@@ -305,7 +346,6 @@ public final class DevourerEntity extends Monster {
         if (canContact()) {
             sweptContact(server, previous, next, BossDimensions.HEAD_CONTACT, BossDimensions.HEAD_CONTACT, attackDamage(stats().head()));
         }
-        if (tickCount % 100 == 0) lastContact.entrySet().removeIf(e -> tickCount - e.getValue() > 100);
     }
     private void relocateToTarget(ServerLevel server,Player target) {
         clearHazards();fight.resetForRetarget();
@@ -393,32 +433,32 @@ public final class DevourerEntity extends Monster {
     }
     private void contact(ServerLevel level, AABB bounds, float damage) {
         if (damage <= 0) return;
-        for (ServerPlayer player : level.players()) {
-            if (!player.isAlive() || player.isSpectator() || player.isCreative() || !bounds.intersects(player.getBoundingBox())) continue;
-            if (tickCount - lastContact.getOrDefault(player.getUUID(), -100) < 10) continue;
-            if (player.hurtServer(level, damageSources().mobAttack(this), damage)) lastContact.put(player.getUUID(), tickCount);
+        for (LivingEntity victim : DevourerDamage.victims(level,bounds)) {
+            if (bounds.intersects(victim.getBoundingBox()))
+                DevourerDamage.hurt(level, victim, damageSources().mobAttack(this), damage);
         }
     }
     public void hazardContact(ServerLevel level, AABB bounds, float damage) { contact(level, bounds, damage); }
     private void sweptContact(ServerLevel level, Vec3 from, Vec3 to, double width, double height, float damage) {
         if (damage <= 0) return;
-        for (ServerPlayer player : level.players()) {
-            if (!player.isAlive() || player.isSpectator() || player.isCreative()) continue;
-            AABB box = player.getBoundingBox();
+        AABB sweep = new AABB(from,to).inflate(width/2,0,width/2).expandTowards(0,height,0);
+        for (LivingEntity victim : DevourerDamage.victims(level,sweep)) {
+            AABB box = victim.getBoundingBox();
             AABB expanded = new AABB(box.minX - width / 2, box.minY - height, box.minZ - width / 2,
                     box.maxX + width / 2, box.maxY, box.maxZ + width / 2);
             if (!expanded.contains(from) && expanded.clip(from, to).isEmpty()) continue;
-            if (tickCount - lastContact.getOrDefault(player.getUUID(), -100) >= 10
-                    && player.hurtServer(level, damageSources().mobAttack(this), damage)) lastContact.put(player.getUUID(), tickCount);
+            if (DevourerDamage.hurt(level, victim, damageSources().mobAttack(this), damage))
+                effect(CosmicHazard.CONTACT_SPARK,victim.getBoundingBox().getCenter(),to.subtract(from).normalize(),9);
         }
     }
     public void laserContact(ServerLevel level, Vec3 from, Vec3 to, double radius, float damage) {
-        for (ServerPlayer player : level.players()) {
-            if (!player.isAlive() || player.isSpectator() || player.isCreative()) continue;
-            AABB target = player.getBoundingBox().inflate(radius);
+        laserContact(level,DevourerDamage.victims(level,new AABB(from,to).inflate(radius)),from,to,radius,damage);
+    }
+    void laserContact(ServerLevel level, List<LivingEntity> victims, Vec3 from, Vec3 to, double radius, float damage) {
+        for (LivingEntity victim : victims) {
+            AABB target = victim.getBoundingBox().inflate(radius);
             if (!target.contains(from) && target.clip(from, to).isEmpty()) continue;
-            if (tickCount - lastContact.getOrDefault(player.getUUID(), -100) >= 10
-                    && player.hurtServer(level, damageSources().mobAttack(this), damage)) lastContact.put(player.getUUID(), tickCount);
+            DevourerDamage.hurt(level, victim, damageSources().mobAttack(this), damage);
         }
     }
     public boolean hurtPart(ServerLevel level, DamageSource source, float damage, boolean tail) {
@@ -440,7 +480,10 @@ public final class DevourerEntity extends Monster {
             entityData.set(HEAD_HIT_AT,level.getGameTime());
             BossSounds.hit(this);
         }
-        if (hit && source.getEntity() instanceof ServerPlayer player) contributors.add(player.getUUID());
+        if (hit && source.getEntity() instanceof ServerPlayer player) {
+            contributors.add(player.getUUID());
+            fight.evadeAfterHit(player);
+        }
         return hit;
     }
     @Override public void die(DamageSource source) {
@@ -498,6 +541,7 @@ public final class DevourerEntity extends Monster {
         bossBar.removeAllPlayers();
     }
     private void clearHazards() {
+        finishEmerging();
         for (var hazard : hazards) if (!hazard.isRemoved()) hazard.discard();
         hazards.clear();
         for(var volley:volleys)if(!volley.isRemoved())volley.discard();
@@ -538,8 +582,13 @@ public final class DevourerEntity extends Monster {
         if (direction.lengthSqr() < 0.00001) return;
         entity.setYRot((float)Math.toDegrees(Math.atan2(-direction.x, direction.z)));
         entity.setXRot((float)-Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance())));
-        entity.setBoundingBox(BossDimensions.bounds(entity.position(),entity.getYRot(),entity.getXRot(),entity instanceof DevourerEntity));
-        if (entity instanceof DevourerEntity head) { head.yBodyRot = head.getYRot(); head.yHeadRot = head.getYRot(); }
+        if (entity instanceof DevourerEntity head) {
+            head.yBodyRot = head.getYRot();
+            head.yHeadRot = head.getYRot();
+            head.setBoundingBox(head.makeBoundingBox(head.position()));
+        } else if (entity instanceof DevourerSegment part) {
+            part.setBoundingBox(part.makeBoundingBox(part.position()));
+        }
     }
     private static DistanceTrail.Point point(Vec3 v) { return new DistanceTrail.Point(v.x, v.y, v.z); }
     private static Vec3 vector(DistanceTrail.Point p) { return new Vec3(p.x(), p.y(), p.z()); }

@@ -48,7 +48,7 @@ public final class ClientSmokeTest {
         if(Boolean.getBoolean("devourer.qaSurvival")){SurvivalCombatTest.tick(mc);return;}
         if(Boolean.getBoolean("devourer.qaRemote")){RemoteSmokeTest.tick(mc);return;}
         if(Boolean.getBoolean("devourer.qaArrows")){ArrowHitboxSmokeTest.tick(mc);return;}
-        if(Boolean.getBoolean("devourer.qaDash")){DashTrackSmokeTest.tick(mc);return;}
+        if(Boolean.getBoolean("devourer.qaDash")){DashSmokeTest.tick(mc);return;}
         if(Boolean.getBoolean("devourer.qaHud")){HudSmokeTest.tick(mc);return;}
         if(Boolean.getBoolean("devourer.qaCinematic")){CinematicSmokeTest.tick(mc);return;}
         mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);

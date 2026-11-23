@@ -1,6 +1,9 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "wsdog:item/body_model"
+    "type": "minecraft:composite",
+    "models": [
+      { "type": "minecraft:model", "model": "wsdog:item/body_model" },
+      { "type": "minecraft:model", "model": "wsdog:item/body_inlays" }
+    ]
   }
 }

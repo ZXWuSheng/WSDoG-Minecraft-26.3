@@ -28,7 +28,11 @@ public final class SummoningRitual extends Entity {
     @Override public boolean hurtServer(ServerLevel level,net.minecraft.world.damagesource.DamageSource source,float amount){return false;}
     public int age(){return entityData.get(AGE);}
     public int crackStage(){int stage=0;for(int tick:new int[]{140,160,200,260,300})if(age()>=tick)stage++;return stage;}
-    public float hole(){return net.minecraft.util.Mth.clamp((age()-360)/30F,0,1);}
+    public static Vec3 arrivalPosition(Level level, Vec3 anchor) {
+        double height = Math.min(90, Math.max(16, level.getMaxY() - 16 - anchor.y));
+        return anchor.add(SKY_DIRECTION.scale(height / SKY_DIRECTION.y));
+    }
+    @Override public boolean shouldRenderAtSqrDistance(double distance) { return distance < 320 * 320; }
     public void prepare(){BossEvents.track(this);renew();}
     public void renew(){if(level() instanceof ServerLevel s){var c=ChunkPos.containing(blockPosition());s.getChunkSource().addTicketWithRadius(DevourerMod.BATTLE_TICKET.get(),c,2);if(!held){s.getChunk(c.x(),c.z());held=true;}}}
     public void release(){if(held&&level() instanceof ServerLevel s)s.getChunkSource().removeTicketWithRadius(DevourerMod.BATTLE_TICKET.get(),ChunkPos.containing(blockPosition()),2);held=false;}

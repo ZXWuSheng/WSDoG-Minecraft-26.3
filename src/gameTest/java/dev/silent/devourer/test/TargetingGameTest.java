@@ -27,11 +27,19 @@ final class TargetingGameTest {
         alternate.setPos(base.add(29,0,0));h.assertTrue(targeting.select(end,base,20,false)==near,"Target jittered at nearest-distance boundary");
         alternate.setPos(base.add(5,0,0));h.assertTrue(targeting.select(end,base,60,false)==near,"Minimum target hold was ignored");
         h.assertTrue(targeting.select(end,base,120,false)==alternate,"Clearly nearer player was never selected");
-        near.setPos(base.add(1,0,0));h.assertTrue(targeting.select(end,base,1000,true)==alternate,"Locked warning changed target");
+        alternate.setPos(base.add(650,0,0));
+        h.assertTrue(targeting.select(end,base,121,false)==near,"Boss chose a rift while a nearby combatant was available");
+        alternate.setPos(base.add(5,0,0));
+        h.assertTrue(targeting.select(end,base,240,false)==alternate,"Stable target did not recover after remote relocation");
+        near.setPos(base.add(1,0,0));h.assertTrue(targeting.select(end,base,1000,true)==alternate,"Committed dash changed target");
         alternate.setGameMode(GameType.SPECTATOR);
         h.assertTrue(targeting.select(end,base,1001,true)==near,"Invalid target did not switch immediately");
         move(near,h.getLevel(),base);
         h.assertTrue(targeting.select(end,base,1002,false)==far,"Dimension-wide distant player was not acquired");
+        creative.setGameMode(GameType.SPECTATOR); far.setGameMode(GameType.SPECTATOR);
+        h.assertTrue(targeting.select(end,base,1003,false)==null,"Spectators were targeted");
+        far.setGameMode(GameType.SURVIVAL);
+        h.assertTrue(targeting.select(end,base,1004,false)==far,"Returning combatant waited for another scan");
         var boss=new DevourerEntity(DevourerMod.BOSS.get(),end);boss.setPos(base);boss.combatPhase(DevourerEntity.Phase.ORBIT);boss.refreshBattleChunks(end);end.addFreshEntity(boss);
         h.runAfterDelay(60,()->{
             h.assertTrue(boss.battleTarget()==far&&boss.distanceToSqr(far)<160*160,"Boss did not teleport to distant player: ticks="+boss.tickCount+" target="+boss.battleTarget()+" pos="+boss.position());

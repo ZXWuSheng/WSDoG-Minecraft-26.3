@@ -4,6 +4,8 @@
 
 | 用途 / Purpose | 文档 / Document |
 | --- | --- |
+| 当前交付、服务端测试与 JAR 比对 / Current build, server tests and JAR comparison | [1.0.0 验证](validation/验证记录-1.0.0.md) |
+| 出场、第一人称裂纹、冲刺与激光实录、生物受伤和局部荧光 / Cinematics, dash and laser footage, mob damage and emissive details | [0.3.2-beta 验证](validation/冲刺受击与二阶段-2026-11-23.md) |
 | 内置音乐与音效 / Bundled music and effects | [2026-11-19 发行 JAR 验证](validation/内置音频-2026-11-19.md) |
 | 最新数值与受击范围 / Balance and targeting | [2026-10-29 专项](validation/数值与受击范围-2026-10-29.md) |
 | 四档难度与动画界面 / Difficulty and animated UI | [2026-10-23 验证](validation/难度选择验证-2026-10-23.md) |
@@ -11,7 +13,7 @@
 | 战斗设计候选 / Combat design draft | [战斗设计草案](design/战斗设计草案.md) |
 | 素材与实现 / Assets and implementation | [素材制作清单](design/素材制作清单.md) |
 | 参考差异 / Reference comparison | [参考复刻对照](design/参考复刻对照.md) |
-| 当前版本验证 / Current version validation | [0.3.1-beta](validation/验证记录-0.3.1-beta.md) |
+| 0.3.1-beta 历史验证 / Historical validation | [0.3.1-beta](validation/验证记录-0.3.1-beta.md) |
 | 先前版本验证 / Previous version validation | [0.3.0beta](validation/验证记录-0.3.0beta.md) |
 | 独立运行与仓库交付 / Standalone and repository checks | [0.3.0beta repository validation](validation/repository-validation-0.3.0beta.md) |
 | 历史数值 / Historical balance | [0.2.8](balance/攻击数值与平衡评估-0.2.8.md)、[0.2.5](balance/攻击数值与平衡评估-0.2.5.md) |

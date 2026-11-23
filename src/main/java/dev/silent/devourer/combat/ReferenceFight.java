@@ -2,6 +2,7 @@ package dev.silent.devourer.combat;
 
 import dev.silent.devourer.BossSounds;
 import dev.silent.devourer.BossConfig;
+import dev.silent.devourer.BossDimensions;
 import dev.silent.devourer.entity.CosmicHazard;
 import dev.silent.devourer.entity.DevourerEntity;
 import dev.silent.devourer.entity.LaserVolleyEntity;
@@ -15,7 +16,7 @@ import static dev.silent.devourer.entity.DevourerEntity.Phase.*;
 
 /** Server choreography matching the supplied DoG 1.2.0 attack timings and geometry. */
 public final class ReferenceFight {
-    public static final int DASH_WARNING_TICKS=35;
+    public static final int DASH_WINDUP_TICKS=35;
     private final DevourerEntity boss;
     private int elapsed, charge, chargeTicks, weaveTicks, transitionStep, stepTicks, volleys, nextVolley, approachTicks, lunges;
     private double angle, precession;
@@ -24,15 +25,16 @@ public final class ReferenceFight {
     private LaserPatterns.Pattern lastPattern;
     private CosmicHazard vortex;
     private DashRoute dash;
-    private CosmicHazard dashTrack;
-    private int warningTicks, warningDuration, dashTicks;
+    private double biteTravel = -1;
+    private int windupTicks, dashTicks, nextEvadeTick;
     public ReferenceFight(DevourerEntity boss) { this.boss = boss; }
+    public DashRoute committedDash() { return dash; }
     private float health() { return boss.getHealth() / boss.getMaxHealth(); }
     private double tempo() { return (health() <= .30 ? .75 : 1) * (boss.phaseTwo() ? .8 : 1) * boss.stats().tempo(); }
     public double speed(double base) {
         double multiplier = 1;
         for (double threshold : new double[]{.92,.84,.76,.68}) if (health() <= threshold) multiplier += .15;
-        return base * multiplier * (boss.phaseTwo() ? 1.3 : 1);
+        return base * multiplier * (boss.phaseTwo() ? boss.difficulty().phaseTwoSpeedMultiplier() : 1);
     }
     public void tick(Player target) {
         if (!boss.phaseTwo() && health() <= .65 && boss.phase() != TRANSITION) {
@@ -44,12 +46,12 @@ public final class ReferenceFight {
         switch (boss.phase()) {
             case ARRIVING -> intro(target);
             case ORBIT -> {
-                pursuit(target, speed(1.4), boss.phaseTwo() ? 12.8 : 8, false);
+                pursueContact(target);
                 if (health() <= .75 && elapsed % Math.max(1,(int)(45 * tempo())) == 0) fireballs(target);
                 if (elapsed >= (int)(300 * tempo()) || boss.distanceToSqr(target) > 22500) change(AGGRESSIVE);
             }
             case AGGRESSIVE -> {
-                pursuit(target, speed(3.6),10,true);
+                aggressivePursuit(target);
                 if (elapsed >= (int)(300 * tempo()) && charge == 0) {
                     if (boss.phaseTwo() && health() <= .25 && !lastMaelstrom) { lastMaelstrom = true; change(MAELSTROM); }
                     else if (health() <= .9) { lastMaelstrom = false; change(LASERS); }
@@ -79,61 +81,86 @@ public final class ReferenceFight {
         Vec3 displacement = new Vec3(target.getX()-target.xo,target.getY()-target.yo,target.getZ()-target.zo);
         return target.getEyePosition().add(displacement.scale(Math.min(30,boss.position().distanceTo(target.getEyePosition())/Math.max(.1,velocity))));
     }
-    private void pursuit(Player target, double velocity, double turn, boolean aggressive) {
-        Vec3 aim = aim(target,velocity); double radius = velocity / Math.toRadians(turn), distance = aim.distanceTo(boss.position());
-        if (aggressive) {
-            if (charge == 0 && distance < radius*2) {
-                double burstSpeed=velocity*2.25;
-                prepareDash(boss.position(),aim,burstSpeed,Math.min(burstSpeed*32,distance+radius*3),DASH_WARNING_TICKS);
-                charge=1;boss.chargeTell(1);boss.motion(Vec3.ZERO);return;
-            }
-            if (charge == 1) {
-                boss.motion(Vec3.ZERO);
-                if (++warningTicks < warningDuration) return;
-                startDash();
-            }
-            if (charge == 2 && dash != null) {
-                moveDash();
-                if (dashTicks >= dash.duration()) { charge=0;boss.chargeTell(0);dash=null; }
-                return;
-            }
-            steer(aim,velocity,turn,true);return;
+    private void aggressivePursuit(Player target) {
+        double velocity = speed(3.6), turn = 10;
+        Vec3 aim = aim(target, velocity);
+        double radius = velocity / Math.toRadians(turn), distance = aim.distanceTo(boss.position());
+        if (charge == 0 && distance < radius * 2) {
+            double burstSpeed = velocity * 2.25;
+            prepareDash(boss.position(), aim, burstSpeed, Math.min(burstSpeed * 32, distance + radius * 3));
+            charge = 1; boss.chargeTell(1); boss.motion(Vec3.ZERO); return;
         }
-        if (charge == 0 && distance < radius*2) {
-            charge = 2; chargeTicks = 0; committed = aim.subtract(boss.position()).normalize();
+        if (charge == 1) {
+            boss.motion(Vec3.ZERO);
+            if (++windupTicks < DASH_WINDUP_TICKS) return;
+            startDash();
+        }
+        if (charge == 2 && dash != null) {
+            moveDash();
+            if (dashTicks >= dash.duration()) { charge = 0; boss.chargeTell(0); dash = null; }
+            return;
+        }
+        steer(aim, velocity, turn, true);
+    }
+    public void evadeAfterHit(Player attacker) {
+        if (boss.phase() != ORBIT || boss.isNoAi() || !boss.isAlive() || boss.tickCount < nextEvadeTick) return;
+        Vec3 fromAttacker = boss.position().subtract(attacker.position());
+        Vec3 side = perpendicular(fromAttacker.lengthSqr() < .001 ? new Vec3(0, 0, 1) : fromAttacker.normalize());
+        double lateralSpeed = boss.motion().dot(side);
+        boolean turnLeft = Math.abs(lateralSpeed) < .05 ? boss.getRandom().nextBoolean() : lateralSpeed > 0;
+        weave = turnLeft ? side : side.scale(-1);
+        weaveTicks = boss.phaseTwo() ? 14 : 10;
+        nextEvadeTick = boss.tickCount + 60;
+        charge = 0;
+        chargeTicks = 0;
+    }
+    private void pursueContact(Player target) {
+        double velocity = speed(1.4), turn = boss.phaseTwo() ? 12.8 : 8;
+        double radius = velocity / Math.toRadians(turn);
+        // Entity positions are at the base of the contact volume. Aim the middle of the head at the torso.
+        Vec3 aim = target.getBoundingBox().getCenter().subtract(0, BossDimensions.HEAD_CONTACT / 2, 0);
+        double distance = boss.position().distanceTo(aim);
+        if (charge == 0 && weaveTicks == 0 && distance < BossDimensions.HEAD_CONTACT / 2 && boss.motion().lengthSqr() > .001) {
+            charge = 2; chargeTicks = 0; committed = boss.motion().normalize();
         } else if (charge == 2 && (distance > radius*3 || chargeTicks >= 32)) {
             charge = 0; chargeTicks = 0;
             if (boss.phaseTwo()) { weaveTicks = 18; weave = perpendicular(boss.motion()).scale(boss.getRandom().nextBoolean()?1:-1); }
         }
-        boss.chargeTell(0);
         if (charge == 0) {
-            if (weaveTicks-- > 0) aim = target.position().add(weave.scale(24));
-            steer(aim,velocity,turn,true);
+            if (weaveTicks > 0) {
+                weaveTicks--;
+                Vec3 forward = aim.subtract(boss.position()).normalize();
+                aim = boss.position().add(forward.scale(12)).add(weave.scale(24));
+            }
+            double approachSpeed = Mth.clamp(distance * Math.toRadians(turn), velocity * .5, velocity);
+            steer(aim, approachSpeed, turn, distance > 48);
         } else {
             chargeTicks++;
-            drive(velocity,true);
+            boss.motion(committed.scale(velocity));
         }
     }
-    private void prepareDash(Vec3 origin,Vec3 target,double speed,double reach,int warning) {
-        if(dashTrack!=null&&!dashTrack.isRemoved())dashTrack.discard();
+    private void prepareDash(Vec3 origin,Vec3 target,double speed,double reach) {
         dash=DashRoute.plan(boss,origin,target,speed,reach);committed=dash.direction();
-        warningTicks=0;warningDuration=warning;dashTicks=0;
-        dashTrack=boss.effect(CosmicHazard.DASH_TRACK,origin,dash.displacement(),warning+CosmicHazard.DASH_FADE_TICKS+2);
-        dashTrack.dashWarning(warning);
+        // The jaw tips arrive before the head origin. Bite at the committed aim point, even if the player dodged.
+        biteTravel = Math.max(0, target.subtract(origin).dot(committed) - BossDimensions.JAW_REACH);
+        windupTicks=0;dashTicks=0;
     }
     private void startDash() {
         charge=2;boss.chargeTell(2);dashTicks=0;committed=dash.direction();
-        if(dashTrack!=null&&!dashTrack.isRemoved())dashTrack.releaseDash();
         chargeBurst();
     }
     private void moveDash() {
-        // Aim, speed and end point were committed before the warning appeared.
-        boss.motion(dash.position(++dashTicks).subtract(boss.position()));
+        Vec3 next = dash.position(++dashTicks);
+        boss.motion(next.subtract(boss.position()));
+        if (biteTravel >= 0 && next.subtract(dash.origin()).dot(committed) + .001 >= biteTravel) {
+            Vec3 mouth = dash.origin().add(committed.scale(biteTravel + BossDimensions.JAW_REACH)).add(0, BossDimensions.PART_CENTER_Y, 0);
+            boss.dashBite(mouth, committed);
+            biteTravel = -1;
+        }
         if(boss.tickCount%3==0)chargeTrail();
     }
     public void cancelDash() {
-        if(dashTrack!=null&&!dashTrack.isRemoved())dashTrack.discard();
-        dashTrack=null;dash=null;warningTicks=0;dashTicks=0;charge=0;boss.chargeTell(0);
+        dash=null;windupTicks=0;dashTicks=0;charge=0;chargeTicks=0;weaveTicks=0;boss.chargeTell(0);
         if(diving||rift!=null){diving=false;rift=null;}
     }
     public void resetForRetarget() { change(ORBIT); }
@@ -220,38 +247,47 @@ public final class ReferenceFight {
             }
             case 1 -> {
                 steer(center,2.6,20,false);
-                if(boss.position().distanceToSqr(center)<16||stepTicks>140) { transitionStep=2; stepTicks=0; angle=Math.atan2(boss.getZ()-center.z,boss.getX()-center.x); boss.effect(CosmicHazard.SHOCKWAVE,center,new Vec3(8,0,0),10); boss.playSound(BossSounds.RIFT_OPEN.get(),2,1); }
+                if (boss.position().distanceToSqr(center)<16 || stepTicks>140) {
+                    transitionStep=2; stepTicks=0;
+                    angle=Math.atan2(boss.getZ()-center.z,boss.getX()-center.x);
+                    if (vortex!=null) vortex.startIntake();
+                    boss.effect(CosmicHazard.SHOCKWAVE,center,new Vec3(8,0,0),10);
+                    boss.playSound(BossSounds.RIFT_OPEN.get(),2,1);
+                }
             }
             case 2 -> {
                 consume(center,3.5,2);
                 boolean tailIn=boss.segments().isEmpty()||boss.segments().getLast().position().distanceToSqr(center)<49;
-                if(tailIn||stepTicks>=300) {transitionStep=3;stepTicks=0;boss.collapseMusic();}
+                if (tailIn || stepTicks>=300) {
+                    transitionStep=3; stepTicks=0;
+                    if (vortex!=null) vortex.sealVortex();
+                    boss.collapseMusic();
+                }
             }
             case 3 -> {
                 consume(center,3.5,2);
-                if(stepTicks>=188-DASH_WARNING_TICKS) {
-                    if(dash==null)prepareDash(center,target.getEyePosition(),speed(3.6)*1.3*2.25,
-                            center.distanceTo(target.getEyePosition())+70,DASH_WARNING_TICKS);
-                    else warningTicks++;
+                if(stepTicks>=188-DASH_WINDUP_TICKS) {
+                    if(dash==null)prepareDash(center,target.getEyePosition(),speed(3.6)*boss.difficulty().phaseTwoSpeedMultiplier()*2.25,
+                            center.distanceTo(target.getEyePosition())+70);
+                    else windupTicks++;
                 }
                 if(stepTicks==110||stepTicks==130||stepTicks==170) {
                     int stage=stepTicks==110?1:stepTicks==130?2:3;
                     boss.effect(CosmicHazard.CRACK,center,new Vec3(stage,0,0),stage==3?40:60);
                     boss.playSound(stage==3?BossSounds.RIFT_BREAK.get():BossSounds.RIFT_CRACK.get(),2,1);
-                    if(stage==3&&vortex!=null) vortex.closeIn(10);
+                    if(stage==3&&vortex!=null) vortex.closeIn(18);
                 }
-                if(stepTicks>=188 && warningTicks>=DASH_WARNING_TICKS) {
+                if(stepTicks>=188 && windupTicks>=DASH_WINDUP_TICKS) {
                     Vec3 origin=dash.origin(), direction=dash.direction();
-                    // Preserve this warning through the intentional phase change and fade it at launch.
-                    var route=dash;var track=dashTrack;dash=null;dashTrack=null;
-                    boss.enterPhaseTwo();boss.announce(3);change(AGGRESSIVE);dash=route;dashTrack=track;
+                    var route=dash;
+                    boss.enterPhaseTwo();boss.announce(3);change(AGGRESSIVE);dash=route;
                     boss.setPos(origin);startDash();moveDash();
-                    boss.effect(CosmicHazard.UNLEASH,origin,direction,50); boss.playSound(BossSounds.RIFT_BREAK.get(),2,.9F); boss.playSound(BossSounds.SPAWN.get(),2,1);
+                    boss.effect(CosmicHazard.PHASE_BREAK,origin,direction,50); boss.playSound(BossSounds.RIFT_BREAK.get(),2,.9F); boss.playSound(BossSounds.SPAWN.get(),2,1);
                     Vec3 side=perpendicular(direction), up=side.cross(direction).normalize();
                     for(int row=0;row<3;row++)for(int col=0;col<6;col++) {
                         double pitch=Math.toRadians(-15+row*15),yaw=Math.toRadians(-35+70*(col+(row%2==1?.5:0))/5);
                         Vec3 shot=direction.scale(Math.cos(yaw)*Math.cos(pitch)).add(side.scale(Math.sin(yaw)*Math.cos(pitch))).add(up.scale(Math.sin(pitch))).normalize();
-                        boss.fireball(origin.add(shot.scale(4)),shot.scale(2.75));
+                        boss.fireball(origin.add(shot.scale(4)),shot.scale(2.75),true);
                     }
                 }
             }
@@ -267,27 +303,26 @@ public final class ReferenceFight {
                 if(!tailIn&&stepTicks<55)return;
                 double a=boss.getRandom().nextDouble()*Math.PI*2;
                 Vec3 exit=boss.clampBattlePosition(target.getEyePosition().add(Math.cos(a)*30,10,Math.sin(a)*30));
-                prepareDash(exit,target.getEyePosition(),speed(3.6)*2.25*1.4,72,DASH_WARNING_TICKS);
+                prepareDash(exit,target.getEyePosition(),speed(3.6)*2.25*1.4,72);
                 boss.chargeTell(1);boss.effect(CosmicHazard.RIFT,exit,committed,55);return;
             }
-            if(++warningTicks<warningDuration)return;
+            if(++windupTicks<DASH_WINDUP_TICKS)return;
             Vec3 exit=dash.origin();boss.emerge(exit,committed);rift=exit;
             boss.playSound(BossSounds.RIFT_BREAK.get(),2,1.05F);startDash();
             Vec3 side=perpendicular(committed),up=side.cross(committed).normalize();
             for(int ring=0;ring<2;ring++)for(int i=0;i<(ring==0?18:12);i++) {
                 double theta=i*Math.PI*2/(ring==0?18:12)+(ring==0?0:Math.PI/12),mix=ring==0?.62:.42;
                 Vec3 radial=side.scale(Math.cos(theta)).add(up.scale(Math.sin(theta)));
-                boss.fireball(exit.add(radial.scale(3)),committed.scale(1-mix).add(radial.scale(mix)).normalize().scale(2.5));
+                boss.fireball(exit.add(radial.scale(3)),committed.scale(1-mix).add(radial.scale(mix)).normalize().scale(2.5),true);
             }
             Vec3 aim=aim(target,2.5).subtract(exit).normalize();
-            for(int i=0;i<7;i++) {double theta=Math.toRadians(-24+i*8);Vec3 shot=aim.scale(Math.cos(theta)).add(side.scale(Math.sin(theta))).normalize();boss.fireball(exit.add(shot.scale(3)),shot.scale(2.75));}
+            for(int i=0;i<7;i++) {double theta=Math.toRadians(-24+i*8);Vec3 shot=aim.scale(Math.cos(theta)).add(side.scale(Math.sin(theta))).normalize();boss.fireball(exit.add(shot.scale(3)),shot.scale(2.75),true);}
             diving=true; stepTicks=0; boss.chargeTell(2);
         }
         moveDash();
         if(dashTicks>=dash.duration()) {diving=false;rift=null;dash=null;charge=0;boss.chargeTell(0);if(++lunges>=5)change(ORBIT);}
     }
     private void consume(Vec3 point,double speed,double radius) {angle+=speed/radius;boss.motion(point.add(Math.cos(angle)*radius,0,Math.sin(angle)*radius).subtract(boss.position()));}
-    private void drive(double speed,boolean ground) {Vec3 d=turn(boss.motion().lengthSqr()<.001?committed:boss.motion().normalize(),committed,45);boss.motion((ground?lift(d):d).scale(speed));}
     private void steer(Vec3 target,double speed,double degrees,boolean ground) {Vec3 d=target.subtract(boss.position()).normalize();Vec3 current=boss.motion().lengthSqr()<.001?d:boss.motion().normalize();d=turn(current,d,degrees);boss.motion((ground?lift(d):d).scale(speed));}
     private Vec3 lift(Vec3 direction) {double floor=floor(boss.getX(),boss.getZ())+8,depth=floor-boss.getY();return depth<=0?direction:direction.add(0,Mth.clamp(depth/8,0,1),0).normalize();}
     private Vec3 liftCenter(Vec3 pos) {return boss.clampBattlePosition(new Vec3(pos.x,Math.max(pos.y,floor(pos.x,pos.z)+28),pos.z));}

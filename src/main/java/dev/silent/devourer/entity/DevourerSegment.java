@@ -1,5 +1,6 @@
 package dev.silent.devourer.entity;
 
+import dev.silent.devourer.BossDimensions;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -39,7 +40,8 @@ public final class DevourerSegment extends Entity {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(TAIL, false); builder.define(OWNER, -1); builder.define(INDEX, 0); builder.define(HIT_AT,-1000L); }
     public boolean hitFlash() { long age=level().getGameTime()-entityData.get(HIT_AT); return age>=0&&age<8; }
     @Override protected net.minecraft.world.phys.AABB makeBoundingBox(net.minecraft.world.phys.Vec3 position) {
-        return dev.silent.devourer.BossDimensions.bounds(position,getYRot(),getXRot(),false);
+        var head = owner();
+        return BossDimensions.bounds(position, getYRot(), getXRot(), false, head != null && head.chargeTell() == 2);
     }
     @Override protected void readAdditionalSaveData(ValueInput input) { }
     @Override protected void addAdditionalSaveData(ValueOutput output) { }

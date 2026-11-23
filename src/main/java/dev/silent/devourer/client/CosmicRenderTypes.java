@@ -22,6 +22,8 @@ public final class CosmicRenderTypes {
             .withLocation(DevourerMod.id("pipeline/cosmic_surface")).withCull(false).build();
     private static final OitPipelineSet SURFACE_OIT=OitPipelineSet.builder(DevourerMod.id("cosmic_surface"),RenderPipeline.builder(RenderPipelines.OIT_DEBUG_FILLED_SNIPPET)).build();
     public static final RenderType ADDITIVE=RenderType.create("devourer_cosmic_glow",RenderSetup.builder(GLOW).setOitPipelines(GLOW_OIT).createRenderSetup());
+    static final RenderType RIFT_EDGE = RenderType.create("wsdog_rift_edge", RenderSetup.builder(GLOW)
+            .setOitPipelines(GLOW_OIT).setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING).createRenderSetup());
     public static final RenderType SURFACE_TYPE=RenderType.create("wsdog_cosmic_surface",RenderSetup.builder(SURFACE).setOitPipelines(SURFACE_OIT).createRenderSetup());
     @SubscribeEvent public static void register(RegisterRenderPipelinesEvent event){
         event.registerPipeline(GLOW);event.registerOitPipelineSet(GLOW_OIT);

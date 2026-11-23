@@ -13,12 +13,15 @@ The Devourer head, body and tail models and their shared texture are from **MC C
 - Archive SHA-512: a756a2d1a50ca74e189196bc3c914ac5c55b396de7085c72dd0d60542e8a264fbbf47e050c456816894d29602988af7866bd484dab6c20e674b851f9867bf3bc
 - Original entries: assets/mc_calamity/models/item/entity/devourer_of_gods_{head,body,tail}.json and assets/mc_calamity/textures/item/entity/devourer_of_gods.png.
 - Unmodified copies: art/vendor/mc-calamity/.
+- WSDoG isolated existing pixels of the MC Calamity texture for emissive masks on the two pairs of eyes, mouth markings, inner teeth, dorsal crystals, armor seams and fin tips. The masks copy the original RGBA values and UVs, and are licensed under CC BY 4.0. The head and each animated jaw use their original models and pivots.
 - Adaptations: resource namespace changed, editor-only groups and item display transforms omitted from runtime boss models; jaw groups separated for animation; all three parts rendered at the same uniform scale of 6.3 in 0.2.2 (previously 4.2). The game defaults to 24 body parts. Version 0.2.7 restores the original 99 cubes across the five unique parts at the user's request; the 45 layered armour and bevel cubes introduced in 0.2.6 are no longer shipped. Original texture, proportions, spikes, teeth and jaw pivots are preserved. Editable source: art/devourer-original-restored.bbmodel; original part data: art/model-depth/baseline. The withdrawn relief experiment remains archived locally in art/archive/withdrawn-models/devourer-depth-v3.bbmodel.
 - No MC Calamity code or sound files are included.
 
 The character is inspired by the Devourer of Gods from Terraria's Calamity Mod, by the Calamity team. This is an independent fan project and is not endorsed by either team. The Calamity summon icon used in the JAR is credited separately below; other original Calamity reference images remain research-only.
 
 Original WSDoG work by ZX_Wu_Sheng / the WSDoG project: UI artwork, the status-effect icon, v4/v5 boss-bar artwork and runtime visual effects. V5 preserves the approved head proportions, repairs the aperture and adds runtime animation. References to encounter behavior or presentation timing do not attribute these original UI/effects assets to the reference mod.
+
+The WSDoG project generated the star-cloud material in `assets/wsdog/textures/effect/rift_interior.png` with the built-in ImageGen tool for the 0.3.2-beta arrival and phase transition. WSDoG code animates the opening, twisting funnel, branching exit cracks and sparks. The phase transition takes visual cues from Calamity Team’s DoGP1EndPortal and DoGTeleportRift. The material and geometry are included in the mod.
 
 Attack behavior reference: Yuruni's DoG 1.2.0 (Minecraft 1.21.1 NeoForge hotfix1), https://www.curseforge.com/minecraft/mc-mods/dog . Its archive is All Rights Reserved. This 26.3 project reimplements observed attack timing and geometric specifications; its source and art assets are not redistributed in this JAR. Research/decompilation stays outside the runtime resources.
 

@@ -57,7 +57,8 @@ final class CombatDamageGameTest {
                                     float actual=1000-p.getHealth();h.assertTrue(accepted&&actual>0&&actual<raw,"Damage pipeline rejected protected hit");
                                     System.out.printf(java.util.Locale.ROOT,"WSDOG_DAMAGE phase=%d challenge=%s difficulty=%s profile=%s attack=%s raw=%.3f actual=%.5f%n",phase,hardMode,difficulty,profile,names[i],raw,actual);
                                 }
-                                p.damageCooldownTime=0;p.setHealth(1000);DevourerMod.GODSLAYER_BURN.value().applyEffectTick(level,p,0);
+                                // This matrix isolates mitigation; shared damage timing runs in the encounter tests.
+                                p.damageCooldownTime=0;p.setHealth(1000);p.hurtServer(level,p.damageSources().magic(),BossConfig.BURN_DAMAGE.get().floatValue());
                                 float burn=1000-p.getHealth();h.assertTrue(burn>0&&burn<BossConfig.BURN_DAMAGE.get(),"Burn protection pipeline failed");
                                 System.out.printf(java.util.Locale.ROOT,"WSDOG_DAMAGE phase=%d challenge=%s difficulty=%s profile=%s attack=burn raw=%.3f actual=%.5f%n",phase,hardMode,difficulty,profile,BossConfig.BURN_DAMAGE.get(),burn);
                             }

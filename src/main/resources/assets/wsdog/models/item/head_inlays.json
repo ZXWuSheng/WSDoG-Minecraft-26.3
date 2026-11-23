@@ -1,0 +1,32 @@
+{
+  "textures": {
+    "glow": "wsdog:item/entity/devourer_face_inlays",
+    "particle": "wsdog:item/entity/devourer"
+  },
+  "elements": [
+    {
+      "from": [2.75, 0, 4],
+      "to": [13.25, 9, 15.5],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [8, 0, 9]
+      },
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [1.4375, 4.4375, 2.75, 5.5625],
+          "texture": "#glow"
+        },
+        "up": {
+          "uv": [2.75, 4.4375, 1.4375, 3],
+          "texture": "#glow"
+        },
+        "down": {
+          "uv": [4.0625, 3, 2.75, 4.4375],
+          "texture": "#glow"
+        }
+      }
+    }
+  ]
+}

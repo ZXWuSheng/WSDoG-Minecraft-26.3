@@ -16,10 +16,10 @@ SUMMONING
 Each player-credited Ender Dragon defeat, including respawned dragons, has a 25 percent chance to award one reusable Devourer of Gods Summon. It goes directly into the killer's inventory, or drops at their feet if full. Use it outdoors in the End, select Normal / Standard / Hard / Inferno, then confirm to start a 410-tick ritual (about 20.5 seconds). No crafting recipe or other boss prerequisite is required. Only one ritual or Devourer can be active per dimension.
 
 THE ENCOUNTER
-Dodge charges with a 1.75-second route warning, fireballs, four laser formations and rift ambushes. The boss enters phase two at 65 percent health and intensifies its assault below 25 percent. Head and tail take full damage. Body damage received is 75 / 65 / 60 / 40 percent across the four tiers, with shared health and hit cooldowns. Default solo HP is 300 / 800 / 3000 / 12000. Normal targets vanilla iron equipment and 20 player HP; Hard and Inferno target upgraded endgame gear and use configurable stats. Multiplayer increases health. The first three tiers are reduced; Inferno stats are unchanged. All tiers have 2-block targeting padding on the head, body and tail, with unchanged outgoing contact range.
+The Devourer steers into grounded and airborne players, deals contact damage with its head and body, and banks aside when struck during pursuit. Special dashes wind up for 1.75 seconds. Other attacks include fireballs, four laser formations and rift ambushes. All Devourer damage, including lingering burn, shares a 20-tick (one-second) cooldown per player. The boss enters phase two at 65 percent health and intensifies its assault below 25 percent. Head and tail take full damage. Body damage received is 75 / 65 / 60 / 40 percent across the four tiers, with shared health and hit cooldowns. Default solo HP is 300 / 800 / 3000 / 12000. Normal targets vanilla iron equipment and 20 player HP; Hard and Inferno target upgraded endgame gear and use configurable stats. Multiplayer increases health. In phase two, Normal, Standard and Hard deal 10 percent less direct damage and 30 percent less burn per tick than in 0.3.1-beta. Inferno keeps its phase-two damage values. Every tier uses 3.5 blocks of targeting padding per side, rising to 5 blocks during a dash.
 
 PRESENTATION AND REWARD
-A cyan-to-purple animated boss bar, hit afterimages, gradient dialogue, rift effects and battle atmosphere accompany the encounter. Environment effects do not change world time. Low-flash and atmosphere controls are available. Defeating the boss awards one trophy that can be placed or worn on the head. No weapons or ingots drop.
+Two pairs of cyan eyes, pink markings inside the mouth and pink highlights on the inner teeth glow in their original colors. The dorsal crystals, armor seams and fin tips also glow. A cyan-to-purple animated boss bar, hit afterimages, gradient dialogue, rift effects and battle atmosphere accompany the encounter. Environment effects do not change world time. Low-flash and atmosphere controls are available. Defeating the boss awards one trophy that can be placed or worn on the head. No weapons or ingots drop.
 
 INSTALLATION AND AUDIO
 Requires Minecraft Java 26.3 and NeoForge 26.3.0.92 or later on both client and server. No additional animation or effects library is required. WSEE, WSET and TEA are optional equipment mods, not prerequisites. Boss music uses Hostile Creatures and Master volume, supports true single-player pause/resume and crossfades between phases. The JAR includes both Calamity boss tracks and the combat sound effects. Installing the mod enables them automatically.
@@ -28,7 +28,7 @@ AUTHOR, REFERENCES AND ASSETS
 Project author: ZX_Wu_Sheng.
 Character and setting: Calamity Team / Terraria Calamity Mod.
 https://github.com/CalamityTeam/CalamityModPublic
-Boss models and shared texture: Scourge Nerds / MC Calamity 0.2.5, CC BY 4.0. Adapted for this project's scale, segments and jaw animation; trophy geometry derives from its head model.
+Boss models and shared texture: Scourge Nerds / MC Calamity 0.2.5, CC BY 4.0. Adapted for scale, segments, jaw animation and emissive masks sampled from the original shared texture. The trophy derives from its head model.
 https://modrinth.com/datapack/mc-calamity
 https://modrinth.com/organization/calamity-mc
 https://creativecommons.org/licenses/by/4.0/

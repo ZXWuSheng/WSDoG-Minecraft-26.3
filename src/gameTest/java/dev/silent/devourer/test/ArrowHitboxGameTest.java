@@ -40,7 +40,6 @@ final class ArrowHitboxGameTest {
             boss.setPos(base.add(80,0,80));
             for(var part:boss.segments())part.setPos(base.add(100,0,100));
             chosen.setYRot(yaw);chosen.setXRot(pitch);chosen.setPos(position);
-            chosen.setBoundingBox(BossDimensions.bounds(position,yaw,pitch,chosen==boss));
             boss.damageCooldownTime=0;boss.setHealth(boss.getMaxHealth());health=boss.getHealth();
         }
         void shootCase() {
@@ -93,16 +92,28 @@ final class ArrowHitboxGameTest {
                 });
             });
         }
-        void inside(int part) {
-            if(part==3){piercing();return;}
+        void inside(int testCase) {
+            if (testCase == 6) {
+                boss.chargeTell(0);
+                piercing();
+                return;
+            }
+            int part = testCase % 3;
+            boolean dashing = testCase >= 3;
+            boss.chargeTell(dashing ? 2 : 0);
             Entity chosen=part==0?boss:part==1?boss.segments().getFirst():boss.segments().getLast();
-            arrange(chosen,base.add(15,8,8),0,0);var box=chosen.getBoundingBox();var c=box.getCenter();
-            h.assertTrue(BossDimensions.HIT_PADDING == 2, "All-tier expanded targeting margin regressed");
-            // maxX - .25 lies .95 blocks outside the old .8-block margin.
-            var shot=shoot(new Vec3(box.maxX-.25,c.y,c.z),new Vec3(-1,0,0),(byte)0);
+            arrange(chosen,base.add(15,8,8),0,0);
+            var standardBox = BossDimensions.bounds(chosen.position(), 0, 0, chosen == boss);
+            var center = standardBox.getCenter();
+            Vec3 from = new Vec3(standardBox.maxX + (dashing ? 1.25 : -.25), center.y, center.z);
+            AABB previousBox = dashing ? standardBox : standardBox.deflate(1.5);
+            h.assertTrue(!previousBox.contains(from) && chosen.getBoundingBox().contains(from),
+                    "Targeting did not cover the new margin for part " + part + ", dashing=" + dashing);
+            // Fire tangentially through the new band so the arrow never enters the old box later.
+            var shot = shoot(from, new Vec3(0, 0, 1), (byte)0);
             h.runAfterDelay(4,()->{
-                h.assertTrue(boss.getHealth()<health,"Arrow fired inside enlarged margin missed part="+part);
-                shot.discard();inside(part+1);
+                h.assertTrue(boss.getHealth() < health, "Arrow fired inside the new margin missed part " + part + ", dashing=" + dashing);
+                shot.discard();inside(testCase + 1);
             });
         }
         void piercing() {
@@ -113,7 +124,7 @@ final class ArrowHitboxGameTest {
                 h.assertTrue(boss.getHealth()<health&&health-boss.getHealth()<=48.01,"Piercing arrow multiplied shared damage");
                 piercing.discard();var area=new AABB(base.add(-30,-20,-30),base.add(140,80,140));boss.discard();
                 h.assertTrue(h.getLevel().getEntities((Entity)null,area,e->e instanceof DevourerEntity||e instanceof DevourerSegment).isEmpty(),"Removed boss/segments remained queryable");
-                player.discard();System.out.println("WSDOG_ARROW_TEST real_arrows=75 near_miss=passed wall=passed inside=passed piercing=passed queries=passed cleanup=passed");h.succeed();
+                player.discard();System.out.println("WSDOG_ARROW_TEST real_arrow_hits=79 near_miss=passed wall=passed enlarged_margins=6 piercing=passed queries=passed cleanup=passed");h.succeed();
             });
         }
         Arrow shoot(Vec3 from,Vec3 motion,byte pierce) {

@@ -23,7 +23,10 @@ configurations.gameTestImplementation.extendsFrom configurations.implementation
 configurations.gameTestRuntimeOnly.extendsFrom configurations.runtimeOnly
 
 def audioQa = providers.gradleProperty('qaAudio').getOrElse('false').toBoolean()
-def audioQaDir = layout.projectDirectory.dir('runs/qa/audio')
+def shaderVisualQa = providers.gradleProperty('qaShader').getOrElse('false').toBoolean() &&
+        ['qaDash', 'qaCinematic'].any { providers.gradleProperty(it).getOrElse('false').toBoolean() }
+def packagedQa = audioQa || shaderVisualQa
+def packagedQaDir = layout.projectDirectory.dir("runs/qa/${audioQa ? 'audio' : 'shader'}/${version}")
 
 neoForge {
     version = project.neo_version
@@ -40,12 +43,13 @@ neoForge {
         }
         qaClient {
             client()
-            gameDirectory = audioQa ? audioQaDir.asFile : project.file('runs/qa')
+            gameDirectory = packagedQa ? packagedQaDir.asFile : project.file('runs/qa')
             ideName = 'Minecraft QA (auto-exit)'
             systemProperty 'devourer.qa', 'true'
             systemProperty 'devourer.qaAudio', audioQa.toString()
             systemProperty 'devourer.qaShort', (project.findProperty('qaShort') ?: 'false').toString()
             systemProperty 'devourer.qaCinematic', (project.findProperty('qaCinematic') ?: 'false').toString()
+            systemProperty 'devourer.qaLowFlash', (project.findProperty('qaLowFlash') ?: 'false').toString()
             systemProperty 'devourer.qaHud', (project.findProperty('qaHud') ?: 'false').toString()
             systemProperty 'devourer.qaDifficulty', (project.findProperty('qaDifficulty') ?: 'false').toString()
             systemProperty 'devourer.qaSurvival', (project.findProperty('qaSurvival') ?: 'false').toString()
@@ -91,20 +95,23 @@ neoForge {
     runs.client.loadedMods = [mods.wsdog]
     runs.playClient.loadedMods = [mods.wsdog]
     runs.server.loadedMods = [mods.wsdog]
-    if (audioQa) runs.qaClient.loadedMods = [mods.devourer_tests]
+    if (packagedQa) runs.qaClient.loadedMods = [mods.devourer_tests]
 }
 
-// In the audio smoke test NeoForge discovers the release JAR in mods/ as a player would.
-if (audioQa) {
-    def installQaJar = tasks.register('installAudioQaJar', Copy) {
+// Audio and shader integration tests load the release JAR from their isolated mods directory.
+if (packagedQa) {
+    def installQaJar = tasks.register(audioQa ? 'installAudioQaJar' : 'installShaderQaJar', Copy) {
         from tasks.named('jar')
-        into audioQaDir.dir('mods')
+        into packagedQaDir.dir('mods')
     }
     tasks.named('runQaClient') {
         dependsOn installQaJar
         doFirst {
-            audioQaDir.file('options.txt').asFile.setText(
-                    'soundCategory_master:0.0\nsoundCategory_music:0.0\nresourcePacks:[]\nonboardAccessibility:false\n', 'UTF-8')
+            def options = packagedQaDir.file('options.txt').asFile
+            def lines = shaderVisualQa && options.exists() ? options.readLines('UTF-8') :
+                    ['resourcePacks:[]', 'onboardAccessibility:false']
+            lines.removeAll { it.startsWith('soundCategory_master:') || it.startsWith('soundCategory_music:') }
+            options.setText((lines + ['soundCategory_master:0.0', 'soundCategory_music:0.0']).join('\n') + '\n', 'UTF-8')
         }
     }
 }

@@ -1,5 +1,5 @@
 {
-  "neoforge.screen.mods.info.description.wsdog": "无声无息:神明吞噬者（WSDoG）是一款以《泰拉瑞亚》灾厄 Mod 神明吞噬者为灵感的独立终局彩蛋 Boss 模组。巨型装甲长虫拥有头部、24 节身体与尾部，以两阶段战斗、空间裂隙和激光阵列构成挑战。\n\n【获得与召唤】\n每次由玩家击败末影龙，包括复活后的末影龙，默认有 25％ 概率获得一枚可重复使用的「神明吞噬者召唤物」。召唤物直接进入击杀者背包，背包满则掉在其脚边；多人击杀只结算一次。仅可在末地露天区域使用，选择【正常】【普通】【困难】【炼狱】并确认后，开始 410 tick（约 20.5 秒）的准备仪式。不需要合成配方、三哨兵或其他 Boss 前置，同一维度不能重复开启仪式或召唤多只神吞。\n\n【战斗内容】\n应对提前 1.75 秒标出路线的冲刺、火球、四类激光阵列与裂隙突袭。生命降至 65％ 时进入二阶段，低于 25％ 时攻击进一步强化。头尾正常承伤，身体承伤比例随难度为 75％／65％／60％／40％，各部位共享生命与受击冷却。四档默认单人生命为 300／800／3000／12000；正常档以原版铁套、20 点生命为基准，困难和炼狱面向终局强化装备。多人开战时提高血量，困难／炼狱可由服务端配置调整。前三档已下调，炼狱数值保持不变；四档头、身体和尾部受击范围均外扩 2 格，撞击玩家的范围不变。\n\n【演出与奖励】\n青紫渐变动态血条带有受击残影、外框流光和阶段变色，搭配渐变台词、空间裂隙与战场天空氛围。环境效果不会改变世界时间。提供低闪光与氛围强度设置。击败后仅掉落一枚奖杯，可放置展示或佩戴在头上，不掉落武器或锭。\n\n【安装与声音】\n适用于 Minecraft Java 26.3 / NeoForge 26.3.0.92 及以上，客户端和服务端均需安装。本体不需要额外动画或特效前置；WSEE、WSET、TEA 属于可选装备搭配，并非启动依赖。Boss 音乐由「敌对生物／怪物叫声」和总音量控制，支持单人真正暂停后的续播及阶段交叉淡化。JAR 内置灾厄的两首阶段曲和战斗音效，安装模组后自动启用。\n\n【作者、参考与素材署名】\n本模组作者：ZX_Wu_Sheng。\n角色与世界观：Calamity Team / Terraria Calamity Mod。\nhttps://github.com/CalamityTeam/CalamityModPublic\nBoss 模型与共用贴图：Scourge Nerds / MC Calamity 0.2.5，采用 CC BY 4.0 许可。本项目进行了尺寸、体节及颚部动画适配，奖杯模型由其头部模型改编。\nhttps://modrinth.com/datapack/mc-calamity\nhttps://modrinth.com/organization/calamity-mc\nhttps://creativecommons.org/licenses/by/4.0/\n攻击与特效参考：Yuruni / Devourer of Gods（DoG）1.2.0，Minecraft 1.21.1 NeoForge hotfix1；未在本 JAR 中打包其代码或美术资源。\nhttps://www.curseforge.com/minecraft/mc-mods/dog\n战斗音乐：DM DOKURO — Scourge of the Universe / Universal Collapse；战斗音效来自 Calamity Team。\nhttps://github.com/CalamityTeam/CalamityModMusicPublic\nUI 绘制、血条美术和运行时视觉特效为 ZX_Wu_Sheng / WSDoG 项目原创。召唤物图标采用灾厄 Mod 自带图标，素材来源为 Calamity Team，由 ZX_Wu_Sheng 提供原图用于本项目。完整素材来源和改动记录见 JAR 内 META-INF/THIRD_PARTY_NOTICES.md。本项目为独立同人作品，并非灾厄官方版本。\n战斗中央中文台词：灾厄维基汉化组 / CalamityCN（Kcovin / Koibumi），使用对应 DoG 台词原文。\nhttps://github.com/Koibumi/CalamityCN/blob/d726ad2b6b98a4c347c7e9ef7ebb232c8794f5c8/Localization/CalamityMod/zh-Hans/Mods.CalamityMod.Status.Boss.hjson",
+  "neoforge.screen.mods.info.description.wsdog": "无声无息:神明吞噬者（WSDoG）是一款以《泰拉瑞亚》灾厄 Mod 神明吞噬者为灵感的独立终局彩蛋 Boss 模组。巨型装甲长虫拥有头部、24 节身体与尾部，以两阶段战斗、空间裂隙和激光阵列构成挑战。\n\n【获得与召唤】\n每次由玩家击败末影龙，包括复活后的末影龙，默认有 25％ 概率获得一枚可重复使用的「神明吞噬者召唤物」。召唤物直接进入击杀者背包，背包满则掉在其脚边；多人击杀只结算一次。仅可在末地露天区域使用，选择【正常】【普通】【困难】【炼狱】并确认后，开始 410 tick（约 20.5 秒）的准备仪式。不需要合成配方、三哨兵或其他 Boss 前置，同一维度不能重复开启仪式或召唤多只神吞。\n\n【战斗内容】\n神吞会追踪地面与空中的玩家，用头部和身体撞击，追击中受击会侧移。特殊冲刺蓄力 1.75 秒，另有火球、四类激光阵列与裂隙突袭。神吞对每名玩家的所有伤害共用 20 tick（1 秒）冷却，包括火球留下的灼烧。生命降至 65％ 时进入二阶段，低于 25％ 时攻击进一步强化。头尾正常承伤，身体承伤比例随难度为 75％／65％／60％／40％，各部位共享生命与受击冷却。四档默认单人生命为 300／800／3000／12000；正常档以原版铁套、20 点生命为基准，困难和炼狱面向终局强化装备。多人开战时提高血量，困难／炼狱可由服务端配置调整。正常、普通和困难二阶段的直伤比 0.3.1-beta 低 10％，灼烧每跳低 30％。炼狱沿用原有伤害。四档的头、身体和尾部受击范围每侧外扩 3.5 格，冲刺时外扩 5 格。\n\n【演出与奖励】\n两对青色眼睛、口腔里的粉色亮纹和两侧颚内的粉色齿尖会在暗处发光。体节背脊晶核、甲缝和鳍尖也沿用原贴图的颜色局部发光。青紫渐变动态血条带有受击残影、外框流光和阶段变色，搭配渐变台词、空间裂隙与战场天空氛围。环境效果不会改变世界时间。提供低闪光与氛围强度设置。击败后仅掉落一枚奖杯，可放置展示或佩戴在头上，不掉落武器或锭。\n\n【安装与声音】\n适用于 Minecraft Java 26.3 / NeoForge 26.3.0.92 及以上，客户端和服务端均需安装。本体不需要额外动画或特效前置；WSEE、WSET、TEA 属于可选装备搭配，并非启动依赖。Boss 音乐由「敌对生物／怪物叫声」和总音量控制，支持单人真正暂停后的续播及阶段交叉淡化。JAR 内置灾厄的两首阶段曲和战斗音效，安装模组后自动启用。\n\n【作者、参考与素材署名】\n本模组作者：ZX_Wu_Sheng。\n角色与世界观：Calamity Team / Terraria Calamity Mod。\nhttps://github.com/CalamityTeam/CalamityModPublic\nBoss 模型与共用贴图：Scourge Nerds / MC Calamity 0.2.5，采用 CC BY 4.0 许可。本项目进行了尺寸、体节及颚部动画适配，从原贴图提取了局部发光遮罩，奖杯模型由其头部模型改编。\nhttps://modrinth.com/datapack/mc-calamity\nhttps://modrinth.com/organization/calamity-mc\nhttps://creativecommons.org/licenses/by/4.0/\n攻击与特效参考：Yuruni / Devourer of Gods（DoG）1.2.0，Minecraft 1.21.1 NeoForge hotfix1；未在本 JAR 中打包其代码或美术资源。\nhttps://www.curseforge.com/minecraft/mc-mods/dog\n战斗音乐：DM DOKURO — Scourge of the Universe / Universal Collapse；战斗音效来自 Calamity Team。\nhttps://github.com/CalamityTeam/CalamityModMusicPublic\nUI 绘制、血条美术和运行时视觉特效为 ZX_Wu_Sheng / WSDoG 项目原创。召唤物图标采用灾厄 Mod 自带图标，素材来源为 Calamity Team，由 ZX_Wu_Sheng 提供原图用于本项目。完整素材来源和改动记录见 JAR 内 META-INF/THIRD_PARTY_NOTICES.md。本项目为独立同人作品，并非灾厄官方版本。\n战斗中央中文台词：灾厄维基汉化组 / CalamityCN（Kcovin / Koibumi），使用对应 DoG 台词原文。\nhttps://github.com/Koibumi/CalamityCN/blob/d726ad2b6b98a4c347c7e9ef7ebb232c8794f5c8/Localization/CalamityMod/zh-Hans/Mods.CalamityMod.Status.Boss.hjson",
   "itemGroup.wsdog": "神明吞噬者",
   "entity.wsdog.devourer": "神明吞噬者",
   "entity.wsdog.devourer_segment": "神明吞噬者的体节",
@@ -73,15 +73,15 @@
   "difficulty.wsdog.standard": "普通",
   "message.wsdog.selection_expired": "选择已失效，请手持召唤物重新打开。",
   "difficulty.wsdog.normal": "正常",
-  "screen.wsdog.damage": "头 / 体 / 火球 / 激光：%s / %s / %s / %s",
+  "screen.wsdog.damage": "一阶段头 / 体 / 火球 / 激光：%s / %s / %s / %s",
   "difficulty.wsdog.hard": "困难",
   "difficulty.wsdog.inferno": "炼狱",
   "difficulty.wsdog.normal.desc": "原版铁套 · 20 点生命基准",
   "screen.wsdog.difficulty": "神明吞噬者 · 难度选择",
-  "screen.wsdog.defense": "身体承伤 %s%% · 灼烧 %s / 0.5 秒",
+  "screen.wsdog.defense": "身体承伤 %s%% · 一阶段灼烧每次 %s",
   "screen.wsdog.subtitle": "选择本次战斗难度",
   "difficulty.wsdog.hard.desc": "终局强化装备 · 建议 100 点以上生命",
   "screen.wsdog.confirm": "确认召唤",
-  "screen.wsdog.phase": "单人血量 · 二阶段直伤 ×1.5 · 世界难度仍生效",
+  "screen.wsdog.phase": "单人血量 · 二阶段直伤 ×%s · 灼烧 ×%s",
   "difficulty.wsdog.inferno.desc": "高强度终局挑战 · 更快、更致命"
 }

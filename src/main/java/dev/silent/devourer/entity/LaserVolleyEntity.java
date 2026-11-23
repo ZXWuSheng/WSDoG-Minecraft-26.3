@@ -2,6 +2,7 @@ package dev.silent.devourer.entity;
 
 import dev.silent.devourer.BossSounds;
 import dev.silent.devourer.DevourerMod;
+import dev.silent.devourer.combat.DevourerDamage;
 import dev.silent.devourer.combat.LaserPatterns.Beam;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.*;
@@ -9,10 +10,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +32,7 @@ public final class LaserVolleyEntity extends Entity implements IEntityWithComple
     private DevourerEntity owner;
     private int warning = 24, mode, ownerId = -1, targetId = -1, lockTick;
     private Vec3 muzzle = Vec3.ZERO;
+    private AABB localDamageBounds;
 
     public LaserVolleyEntity(EntityType<? extends LaserVolleyEntity> type, Level level) {
         super(type, level); noPhysics = true; setNoGravity(true);
@@ -53,7 +57,17 @@ public final class LaserVolleyEntity extends Entity implements IEntityWithComple
     public int fireEnd() { return start(groups.size() - 1) + FIRE_TICKS; }
     public boolean firing(int group, float age) { return age > start(group) && age <= start(group) + FIRE_TICKS; }
     public Vec3 direction(Beam beam) { return beam.big() ? new Vec3(entityData.get(DX), entityData.get(DY), entityData.get(DZ)) : beam.direction(); }
-    private void direction(Vec3 d) { entityData.set(DX, (float)d.x); entityData.set(DY, (float)d.y); entityData.set(DZ, (float)d.z); }
+    private void direction(Vec3 d) { entityData.set(DX, (float)d.x); entityData.set(DY, (float)d.y); entityData.set(DZ, (float)d.z); localDamageBounds=null; }
+    private AABB damageBounds() {
+        if (localDamageBounds==null) {
+            for (Beam beam : union) {
+                Vec3 tip=beam.origin().add(direction(beam).scale(beam.length()));
+                AABB bounds=new AABB(beam.origin(),tip).inflate(.5+beam.radius());
+                localDamageBounds=localDamageBounds==null ? bounds : localDamageBounds.minmax(bounds);
+            }
+        }
+        return localDamageBounds==null ? getBoundingBox() : localDamageBounds.move(position());
+    }
     @Override public void tick() {
         super.tick(); if (!(level() instanceof ServerLevel level)) return;
         if (owner == null || owner.isRemoved() || !owner.isAlive()) { discard(); return; }
@@ -66,15 +80,17 @@ public final class LaserVolleyEntity extends Entity implements IEntityWithComple
         int warningGroup = mode == 2 ? (age == 1 ? 0 : age == (int)(warning * .22F) + 1 ? 1 : age == (int)(warning * .44F) + 1 ? 2 : -1)
                 : age == 1 ? 0 : mode == 1 && age == (int)(warning * .55F) + 1 ? 1 : -1;
         if (warningGroup >= 0) playSound(BossSounds.LASER_WARN.get(), 1.5F, 1 + warningGroup * .15F);
+        List<LivingEntity> victims=null;
         for (int group = 0; group < groups.size(); group++) {
             if (!firing(group, age)) continue;
+            if (victims==null) victims=DevourerDamage.victims(level,damageBounds());
             if (age == start(group) + 1) {
                 playSound(BossSounds.LASER_FIRE.get(), 1.5F, 1);
                 if (groups.get(group).stream().anyMatch(Beam::big)) playSound(BossSounds.LASER_BIG.get(), 1F, 1);
             }
             for (Beam beam : groups.get(group)) {
                 Vec3 from = position().add(beam.origin()), to = from.add(direction(beam).scale(beam.length()));
-                owner.laserContact(level, from, to, .5 + beam.radius(), owner.attackDamage(owner.stats().laser() * (beam.big() ? 1.75F : 1)));
+                owner.laserContact(level,victims,from,to,.5+beam.radius(),owner.attackDamage(owner.stats().laser()*(beam.big()?1.75F:1)));
             }
         }
     }

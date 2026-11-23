@@ -81,7 +81,8 @@ public final class DifficultyScreen extends AbstractContainerScreen<DifficultyMe
         centered(g, Component.translatable("screen.wsdog.defense", number(stats.bodyTaken() * 100), number(stats.burn())),
                 width / 2, y + 12, panelWidth - 48, 0xFFB5A4C9);
         if (!compact && panelHeight >= 260)
-            centered(g, Component.translatable("screen.wsdog.phase"), width / 2, y + 24, panelWidth - 48, 0xFF8496AE);
+            centered(g, Component.translatable("screen.wsdog.phase", number(selected.phaseTwoDamageMultiplier()),
+                    number(selected.phaseTwoBurnMultiplier())), width / 2, y + 24, panelWidth - 48, 0xFF8496AE);
         for (var renderable : renderables) renderable.extractRenderState(g, mouseX, mouseY, partial);
         if (panelHeight >= 218) centered(g, Component.translatable("screen.wsdog.ritual"), width / 2, hintY, panelWidth - 48, 0xFF829BB1);
     }
