@@ -1,5 +1,12 @@
 # 更新日志 / Changelog
 
+## 1.0.1 — 2026-11-24 模组菜单 / Mod menu
+
+- 接入 NeoForge「配置」按钮，为客户端与玩法设置补齐中英文名称和提示。模组介绍说明召唤、战斗、奖励和设置入口，作者署名为 `ZX_Wu_Sheng`。
+- Connected the NeoForge Config button and localized client and gameplay settings in English and Simplified Chinese. The mod description explains summoning, combat, rewards and settings, and credits `ZX_Wu_Sheng` as the author.
+- WSDoG 中文配置首页显示「同步选项」，并统一设置术语。模组详情的名称、许可和鸣谢随游戏语言切换。
+- Localized the sync heading on the WSDoG config screen and the name, license and credits in the WSDoG mod details.
+
 ## 1.0.0 — 2026-11-23
 
 - 将 `0.3.2-beta` 重新打包为 `WSDoG-1.0.0.jar`，模组菜单中的版本号同步为 `1.0.0`。

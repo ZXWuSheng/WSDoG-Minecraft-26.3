@@ -4,9 +4,9 @@
 
 A standalone endgame Easter egg boss mod by **ZX_Wu_Sheng**, inspired by the Devourer of Gods from Terraria's Calamity Mod. It adds a colossal armored worm, a two-phase encounter, spatial rifts, laser formations and an animated boss bar to Minecraft.
 
-**Version: 1.0.0 · Minecraft Java 26.3 · NeoForge 26.3.0.92+ · Java 25**
+**Version: 1.0.1 · Minecraft Java 26.3 · NeoForge 26.3.0.92+ · Java 25**
 
-[View published releases](https://github.com/ZXWuSheng/WSDoG-Minecraft-26.3/releases) · [Changelog](../CHANGELOG.md) · [Validation](validation/验证记录-1.0.0.md) · [Attribution](../THIRD_PARTY_NOTICES.md)
+[View published releases](https://github.com/ZXWuSheng/WSDoG-Minecraft-26.3/releases) · [Changelog](../CHANGELOG.md) · [Validation](validation/验证记录-1.0.1.md) · [Attribution](../THIRD_PARTY_NOTICES.md)
 
 The Devourer turns to ram players during pursuit and can bank aside when hit. Its cyan eyes and dorsal crystals are visible in the dark, and its jaws open to reveal glowing pink inner teeth. All its damage shares a one-second cooldown per player. Both music tracks and combat sounds are included in the JAR.
 
@@ -17,13 +17,13 @@ The Devourer turns to ram players during pursuit and can bank aside when hit. It
 | Minecraft Java | **26.3** |
 | NeoForge | **26.3.0.92 or later**; compiled against .92, Minecraft remains restricted to 26.3 |
 | Java | **25** |
-| Mod file | `WSDoG-1.0.0.jar` |
+| Mod file | `WSDoG-1.0.1.jar` |
 | Installation | Place in `mods/` on both the client and server |
 | Other required mods | **None** |
 
 The runtime requirement allows NeoForge `.92+`, while compilation and existing play tests remain based on `.92`. Versions `.93`–`.95` received a static review of official changes, not compatibility testing. An open dependency range does not establish compatibility with every later release; see the [version review](validation/验证记录-0.3.1-beta.md).
 
-Download the JAR from Releases. Close the game or stop the server, remove the old WSDoG JAR, and install the new one. Do not load two versions together. The registry namespace is lowercase `wsdog`; the display brand is WSDoG.
+After the push build completes, download the 1.0.1 JAR from the GitHub Actions artifact. Releases contains published versions. Close the game or stop the server, remove the old WSDoG JAR, and install the new one. Do not load two versions together. The registry namespace is lowercase `wsdog`; the display brand is WSDoG.
 
 **WSDoG works as a standalone addition to NeoForge.** WSEE, WSET, TimeAdventure (TEA), GeckoLib and Iris are not mandatory dependencies. Compatibility such as WSET starlight-bolt handling applies when those mods are present. Normal targets vanilla iron gear and 20 player HP; Hard and Inferno target upgraded characters with **100 or more HP**. Tier balance still needs player feedback with actual equipment.
 
@@ -65,7 +65,7 @@ The administrator summon command follows the same End-only rule. Concurrent use 
 
 Using the summon item opens an original cyan/purple armored selector, with **Normal** selected initially. Inspect any card, then confirm to start the 410-tick ritual; canceling creates nothing. The artwork is authored through MCP in a separate Blockbench project. Portraits reuse the approved original HUD head, with jaws facing upward, armor and independent mirrored cyan/purple lightning. Jagged paths shift and fork while highlights travel along both sides; low-flash mode keeps the arcs static. Gradient text, flowing armor highlights, breathing halos and selection fades respect the low-flash setting. Portraits, labels, statistics and buttons have separate layout space, with header/footer clearance from the armour. Smaller views hide the subtitle and tier description and scale long text to fit. Selection applies to this encounter and does not change world difficulty.
 
-These are the **four defaults in 1.0.0**. One heart is two HP. Damage columns show phase-one raw values before mitigation.
+These are the **four defaults in 1.0.1**. One heart is two HP. Damage columns show phase-one raw values before mitigation.
 
 ![0.3.1-beta difficulty selector in game](images/difficulty-0.3.1-beta.png)
 
@@ -96,7 +96,11 @@ The server rechecks the held item, player, dimension, space and existing encount
 
 ## Configuration and commands
 
-First launch creates `config/wsdog-synced.toml` for server-controlled gameplay and `config/wsdog-client.toml` for local presentation. Stop the server before manually editing its settings.
+Open **Mods → WSDoG → Config**. Client Settings covers boss music, volume, the custom boss bar, low flash and battle atmosphere. In a single-player world, open Mods from the pause menu to edit boss stats and summoning rules under Gameplay Settings. Select **Done** at the bottom of the settings page to save. Headings, settings and mod details are available in English and Simplified Chinese.
+
+The localized synced-options heading applies to the WSDoG settings screen. The mod details explain how to obtain the summon, select a difficulty, earn the trophy and change settings. The author **ZX_Wu_Sheng** is credited separately from asset contributors.
+
+Local settings are stored in `config/wsdog-client.toml`. The world host controls gameplay settings. On a dedicated server, stop the server before editing `config/wsdog-synced.toml`, then restart it to sync the settings to players.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
@@ -145,7 +149,7 @@ Install JDK 25 and configure Gradle to use it. From the project root:
 .\gradlew.bat runClient --console=plain
 ```
 
-On Linux/macOS, use `./gradlew test build` and `./gradlew runClient`. The output is `build/libs/WSDoG-1.0.0.jar`. Gradle uses originals in `art/audio/calamity-original/` when available and fetches missing audio from pinned upstream commits at build time. The game reads the recordings directly from the JAR. The Gradle Wrapper is included; JDKs, caches, worlds and third-party test mods are not.
+On Linux/macOS, use `./gradlew test build` and `./gradlew runClient`. The output is `build/libs/WSDoG-1.0.1.jar`. Gradle uses originals in `art/audio/calamity-original/` when available and fetches missing audio from pinned upstream commits at build time. The game reads the recordings directly from the JAR. The Gradle Wrapper is included; JDKs, caches, worlds and third-party test mods are not.
 
 On the existing development machine, `scripts/gradle.ps1` prefers a JDK under `.tools/jdk25/` without changing global Java settings. `.run/` contains IDEA entries; configure your own Gradle JDK 25 after cloning and adjust machine-specific debugger paths. See the [IDE notes, in Chinese](development/IDE启动说明.md).
 
@@ -159,7 +163,7 @@ On the existing development machine, `scripts/gradle.ps1` prefers a JDK under `.
 | `scripts/` | Local build, asset and development-server helpers |
 | `config-presets/` | Historical 0.2.8 presets; see the differences above |
 
-The current local delivery is in `交付/1.0.0/`; previous versions are grouped under `交付/历史版本/`. Withdrawn models and older HUD projects remain under `art/archive/`, with intermediate logs and UI drafts under `.tools/archive/`. See the [workspace notes](workspace-2026-10-23.md) for the layout and move record. Local deliveries, development environments, worlds and experimental archives are excluded from Git and runtime JARs; current source projects and required attribution remain in the repository.
+The current local delivery is in `交付/1.0.1/`; previous versions are grouped under `交付/历史版本/`. Withdrawn models and older HUD projects remain under `art/archive/`, with intermediate logs and UI drafts under `.tools/archive/`. See the [workspace notes](workspace-2026-10-23.md) for the layout and move record. Local deliveries, development environments, worlds and experimental archives are excluded from Git and runtime JARs; current source projects and required attribution remain in the repository.
 
 Manual clients and automated QA use separate directories. Assistant-run clients remain muted. `runQaClient` automates and exits its QA world; it is not the normal play entry point. `scripts/start-test-server.ps1` requires a separately installed local `.tools/production-server/` and does not bootstrap a fresh clone.
 
@@ -167,14 +171,14 @@ All tiers use **3.5 blocks** of targeting padding on each side of the rotated he
 
 ## Validation and limitations
 
-- Version 1.0.0 passed four unit tests and two server GameTests. A file-by-file comparison with 0.3.2-beta found a single change in the mod version field. [Build verification](validation/验证记录-1.0.0.md)
+- A muted client verified the 1.0.1 mod details and settings pages in English and Simplified Chinese and read back previously saved client and single-player gameplay settings after restarting. Four unit tests and two server GameTests passed. [Build and menu verification](validation/验证记录-1.0.1.md)
 - In 0.3.2-beta, server checks covered ordinary contact attacks, evasive turns in both phases, targeting, the shared 20-tick cooldown, burn across all tiers, seven special dashes and real arrows. A muted client checked the wind-up, emissive body segments, six new targeting edges and the difficulty selector, and decoded all 18 recordings from the JAR. [0.3.2-beta validation](validation/冲刺受击与二阶段-2026-11-23.md)
 - See the [2026-10-29 revision checks](validation/数值与受击范围-2026-10-29.md) for server-side summoning, actual iron-armor damage, unchanged Inferno and arrow boundaries. This revision has no complete survival run or renewed client experience test.
 - The 2026-10-23 0.3.1-beta build and silent client menu/ritual checks passed, including both languages and GUI scaling. Ten frames verify bilateral lightning motion; low-flash portraits remain static.
 - Earlier 0.3.0beta build, four unit tests, packaged metadata and both menu descriptions passed checks.
 - On 2026-10-22, a dedicated server with only **Minecraft + NeoForge + WSDoG** reached `Done` and saved/stopped normally, verifying that WSEE/WSET/TEA are not required.
 - Earlier targeted checks covered WSET starlight-bolt head/body/tail hits and armor wear. They do not guarantee every third-party item or future version.
-- A complete automated survival victory, a full encounter with 2–4 real clients, and screenshots of the new mod-menu description remain unverified. Automated survival was stopped at the author's request; interruption was not recorded as a pass.
+- A complete automated survival victory and a full encounter with 2–4 real clients remain unverified. Automated survival was stopped at the author's request.
 - The Windows test environment reports performance-counter/native-Netty diagnostics. An absent WSET target also produces an optional-Mixin class warning, without preventing standalone startup. See [repository validation](validation/repository-validation-0.3.0beta.md).
 - Historical Iris/shader checks cover specific combinations, not arbitrary versions or packs.
 

@@ -4,9 +4,9 @@
 
 由 **ZX_Wu_Sheng** 制作的独立终局彩蛋 Boss 模组，以《泰拉瑞亚》灾厄 Mod 中的神明吞噬者为灵感，为 Minecraft 加入巨型装甲长虫、两阶段战斗、空间裂隙、激光阵列和专属动态血条。
 
-**版本：1.0.0 · Minecraft Java 26.3 · NeoForge 26.3.0.92+ · Java 25**
+**版本：1.0.1 · Minecraft Java 26.3 · NeoForge 26.3.0.92+ · Java 25**
 
-[查看已发布版本](https://github.com/ZXWuSheng/WSDoG-Minecraft-26.3/releases) · [更新日志](CHANGELOG.md) · [本版验证](docs/validation/验证记录-1.0.0.md) · [素材署名](THIRD_PARTY_NOTICES.md)
+[查看已发布版本](https://github.com/ZXWuSheng/WSDoG-Minecraft-26.3/releases) · [更新日志](CHANGELOG.md) · [本版验证](docs/validation/验证记录-1.0.1.md) · [素材署名](THIRD_PARTY_NOTICES.md)
 
 神吞游动时会追撞玩家，挨打后会侧身闪避。暗处能看清它的青色眼睛和背脊晶核，张嘴时会露出泛粉光的内齿。神吞的所有伤害对每名玩家共用 1 秒冷却。JAR 内置两阶段原声和战斗音效。
 
@@ -17,11 +17,11 @@
 | Minecraft Java | **26.3** |
 | NeoForge | **26.3.0.92 及以上**；编译基线仍为 .92，Minecraft 仍限 26.3 |
 | Java | **25** |
-| 模组文件 | `WSDoG-1.0.0.jar` |
+| 模组文件 | `WSDoG-1.0.1.jar` |
 | 安装位置 | 客户端和服务端均放入 `mods/` |
 | 其他必装 Mod | **无** |
 
-从 Releases 下载 JAR，退出游戏或停服后移走旧版 WSDoG，再放入新包。不要同时安装两个版本。内部 Mod ID 为小写 `wsdog`，展示品牌为 WSDoG。
+获取 1.0.1 JAR 后，退出游戏或停服，移走旧版 WSDoG，再放入新包。推送构建完成后可从 GitHub Actions 构建产物下载；Releases 页面提供已发布版本。不要同时安装两个版本。内部 Mod ID 为小写 `wsdog`，展示品牌为 WSDoG。
 
 运行范围已放宽为 NeoForge `.92+`，编译与既有实测基线仍为 `.92`。`.93～.95` 只核对了官方变更记录，没有运行兼容测试；开放版本范围不等于后续任意版本均已验证，详见 [版本检查记录](docs/validation/验证记录-0.3.1-beta.md)。
 
@@ -65,7 +65,7 @@
 
 右键召唤物打开青紫装甲风格的难度选择界面。默认选中【正常】，点击卡片可以预览数值；确认后才开始 410 tick 仪式，取消不会召唤。界面采用 MCP Blockbench 独立项目制作的原创素材，头像沿用已确认血条的神吞张颚与装甲轮廓，竖向张口朝上，两侧以独立青紫闪电区分四档，锯齿电弧会跳动、分叉并出现游走亮点；渐变文字、装甲流光、光晕呼吸和选中渐变遵循低闪光设置。图标、名称、数值和按钮分别预留空间，标题与按钮避开上下装甲；小尺寸隐藏副标题与档位简介，长文本缩放适配。难度仅绑定本次战斗，不修改世界难度。
 
-以下为 **1.0.0 的四档默认值**。1 颗心 = 2 HP，表中伤害为一阶段减伤前基础值。
+以下为 **1.0.1 的四档默认值**。1 颗心 = 2 HP，表中伤害为一阶段减伤前基础值。
 
 ![0.3.1-beta 难度选择实机界面](docs/images/difficulty-0.3.1-beta.png)
 
@@ -96,7 +96,11 @@
 
 ## 配置与命令
 
-首次运行后生成 `config/wsdog-synced.toml`（游戏逻辑，由服务端同步）和 `config/wsdog-client.toml`（本地显示与声音）。修改服务端配置建议停服后进行。
+打开 **模组 → 无声无息：神明吞噬者（WSDoG）→ 配置**。客户端设置可以调整首领音乐、音量、自绘血条、低闪光和战场氛围。进入单人世界后，也可从暂停菜单进入「玩法设置」，修改首领数值和召唤规则。改完点击设置页底部的「完成」保存。页眉、配置项和模组详情随游戏语言显示为简体中文或英文。
+
+简体中文配置首页的「同步选项」仅作用于 WSDoG。模组详情介绍获取召唤物、四档难度、战斗奖励及配置方式，并将作者 **ZX_Wu_Sheng** 与素材鸣谢分别列出。
+
+客户端设置保存在 `config/wsdog-client.toml`。玩法设置由世界所在端控制，独立服务器由管理员停服后编辑 `config/wsdog-synced.toml`，再开服同步给玩家。
 
 | 配置 | 默认值 | 用途 |
 | --- | --- | --- |
@@ -145,7 +149,7 @@ Boss 音轨走**敌对生物／怪物叫声**与**总音量**，不受原版“�
 .\gradlew.bat runClient --console=plain
 ```
 
-Linux/macOS 使用 `./gradlew test build` 和 `./gradlew runClient`。构建产物为 `build/libs/WSDoG-1.0.0.jar`。Gradle 优先使用 `art/audio/calamity-original/` 中的原件，缺少的音频在构建时从固定的上游提交获取。游戏直接读取 JAR 内的音频。仓库包含 Gradle Wrapper，不包含 JDK、运行世界、缓存或第三方测试模组。
+Linux/macOS 使用 `./gradlew test build` 和 `./gradlew runClient`。构建产物为 `build/libs/WSDoG-1.0.1.jar`。Gradle 优先使用 `art/audio/calamity-original/` 中的原件，缺少的音频在构建时从固定的上游提交获取。游戏直接读取 JAR 内的音频。仓库包含 Gradle Wrapper，不包含 JDK、运行世界、缓存或第三方测试模组。
 
 本机已有 `.tools/jdk25/` 时可使用 `scripts/gradle.ps1`；此脚本优先选择项目内 JDK，不修改系统全局 Java。`.run/` 提供 IDEA 入口，首次克隆后需将 Gradle JVM 设为自己的 JDK 25；本机调试路径需要按环境调整。更多说明见 [IDE 启动](docs/development/IDE启动说明.md)。
 
@@ -159,7 +163,7 @@ Linux/macOS 使用 `./gradlew test build` 和 `./gradlew runClient`。构建产�
 | `scripts/` | 本地构建、资源和开发服务端辅助脚本 |
 | `config-presets/` | 历史 0.2.8 数值预设，差异见上文 |
 
-当前本地交付位于 `交付/1.0.0/`；此前版本统一归入 `交付/历史版本/`。已撤回的模型和旧 HUD 工程保存在 `art/archive/`，过程日志与界面草稿归入 `.tools/archive/`。完整目录和迁移记录见 [工作区说明](docs/workspace-2026-10-23.md)。这些本地交付、开发环境、存档和实验归档不进入 Git 或发行 JAR；仓库保留当前源工程与必要素材署名。
+当前本地交付位于 `交付/1.0.1/`；此前版本统一归入 `交付/历史版本/`。已撤回的模型和旧 HUD 工程保存在 `art/archive/`，过程日志与界面草稿归入 `.tools/archive/`。完整目录和迁移记录见 [工作区说明](docs/workspace-2026-10-23.md)。这些本地交付、开发环境、存档和实验归档不进入 Git 或发行 JAR；仓库保留当前源工程与必要素材署名。
 
 普通客户端与自动 QA 使用不同目录；助手客户端测试始终静音。`runQaClient` 会自动操作 QA 世界并退出，不是日常游玩入口。`scripts/start-test-server.ps1` 依赖本机另行安装的 `.tools/production-server/`，不适用于刚克隆而未配置的环境。
 
@@ -167,14 +171,14 @@ Linux/macOS 使用 `./gradlew test build` 和 `./gradlew runClient`。构建产�
 
 ## 验证范围与已知限制
 
-- 1.0.0 已通过 4 项单元测试和 2 项服务端 GameTest。与 0.3.2-beta 逐文件比较，JAR 内只有模组版本号发生变化。[构建验证](docs/validation/验证记录-1.0.0.md)
+- 1.0.1 已在静音客户端核对中英文详情及配置页，重启后读回之前保存的客户端和单人玩法设置。4 项单元测试和 2 项服务端 GameTest 通过。[构建与菜单验证](docs/validation/验证记录-1.0.1.md)
 - 0.3.2-beta 已验证普通追撞、两阶段侧移、索敌、20 tick 共享伤害冷却、四档灼烧、七次特殊冲刺和真实箭矢。静音客户端检查了冲刺蓄力、体节荧光、六个新增命中边缘和难度界面，并从 JAR 解码了全部 18 个音频文件。[0.3.2-beta 实机验证](docs/validation/冲刺受击与二阶段-2026-11-23.md)
 - 2026-10-29 数值及受击范围修订见 [专项记录](docs/validation/数值与受击范围-2026-10-29.md)：服务端召唤、铁套实际扣血、炼狱不变和箭矢边界检查；未进行完整生存通关或重新进行客户端体验测试。
 - 2026-10-23 的 0.3.1-beta 构建、静音客户端菜单与完整准备仪式、中英文／缩放检查通过；十帧截图确认双侧电弧动态，低闪光头像区域保持静止。
 - 历史 0.3.0beta 构建、4 项单元测试、打包元数据和双语介绍检查通过。
 - 2026-10-22 已使用仅含 **Minecraft + NeoForge + WSDoG** 的本地专用服务端启动到 `Done`，并执行 `stop` 正常保存退出，证明运行不要求 WSEE／WSET／TEA。
 - 前轮已检查 WSET 星光弹头／身体／尾命中及护甲耐久上限；其记录不是所有第三方装备的全面兼容保证。
-- 自动完整生存通关、2–4 个真实客户端完整联机、新版模组菜单截图仍未完成验收。自动实战已按作者要求停止，未把中止结果计为通过。
+- 自动完整生存通关与 2–4 个真实客户端完整联机仍待验收。自动实战已按作者要求停止。
 - 现有 Windows 环境有性能计数器／Netty 原生传输诊断；缺少 WSET 时可选 Mixin 会报告目标类不存在，但不妨碍独立服务端启动。细节见 [仓库交付验证](docs/validation/repository-validation-0.3.0beta.md)。
 - Iris 及个别光影有历史定向检查，不代表任意版本、任意光影都兼容。
 

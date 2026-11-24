@@ -4,7 +4,7 @@
 
 | 用途 / Purpose | 文档 / Document |
 | --- | --- |
-| 当前交付、服务端测试与 JAR 比对 / Current build, server tests and JAR comparison | [1.0.0 验证](validation/验证记录-1.0.0.md) |
+| 当前交付、模组菜单与服务端测试 / Current build, mod menu and server tests | [1.0.1 验证](validation/验证记录-1.0.1.md) |
 | 出场、第一人称裂纹、冲刺与激光实录、生物受伤和局部荧光 / Cinematics, dash and laser footage, mob damage and emissive details | [0.3.2-beta 验证](validation/冲刺受击与二阶段-2026-11-23.md) |
 | 内置音乐与音效 / Bundled music and effects | [2026-11-19 发行 JAR 验证](validation/内置音频-2026-11-19.md) |
 | 最新数值与受击范围 / Balance and targeting | [2026-10-29 专项](validation/数值与受击范围-2026-10-29.md) |

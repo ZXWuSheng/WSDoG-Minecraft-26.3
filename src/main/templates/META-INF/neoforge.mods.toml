@@ -10,33 +10,35 @@ displayName="${mod_name}"
 authors="ZX_Wu_Sheng"
 credits="Calamity Team; Scourge Nerds (MC Calamity, CC BY 4.0); Yuruni (DoG); DM DOKURO (boss music); CalamityCN / Kcovin (Chinese combat taunts)"
 description='''
-WSDoG adds the Devourer of Gods as a standalone endgame Easter egg boss, inspired by Terraria's Calamity Mod. Face a colossal armored worm with 24 body segments, two combat phases, spatial rifts and laser formations.
+WSDoG adds the Devourer of Gods, a standalone Easter egg boss inspired by Terraria's Calamity Mod. The giant armored worm fights in two phases with charges, fireballs, spatial rifts and laser formations.
 
-SUMMONING
-Each player-credited Ender Dragon defeat, including respawned dragons, has a 25 percent chance to award one reusable Devourer of Gods Summon. It goes directly into the killer's inventory, or drops at their feet if full. Use it outdoors in the End, select Normal / Standard / Hard / Inferno, then confirm to start a 410-tick ritual (about 20.5 seconds). No crafting recipe or other boss prerequisite is required. Only one ritual or Devourer can be active per dimension.
+HOW TO SUMMON
+Each player-credited Ender Dragon kill, including respawned dragons, has a default 25 percent chance to award one reusable Devourer of Gods Summon. It goes to the credited player's inventory or drops at their feet if the inventory is full. Use it in the End, where open sky is required by default, then select Normal, Standard, Hard or Inferno and confirm. The ritual takes 410 ticks (about 20.5 seconds). The summon requires no crafting or other bosses.
 
-THE ENCOUNTER
-The Devourer steers into grounded and airborne players, deals contact damage with its head and body, and banks aside when struck during pursuit. Special dashes wind up for 1.75 seconds. Other attacks include fireballs, four laser formations and rift ambushes. All Devourer damage, including lingering burn, shares a 20-tick (one-second) cooldown per player. The boss enters phase two at 65 percent health and intensifies its assault below 25 percent. Head and tail take full damage. Body damage received is 75 / 65 / 60 / 40 percent across the four tiers, with shared health and hit cooldowns. Default solo HP is 300 / 800 / 3000 / 12000. Normal targets vanilla iron equipment and 20 player HP; Hard and Inferno target upgraded endgame gear and use configurable stats. Multiplayer increases health. In phase two, Normal, Standard and Hard deal 10 percent less direct damage and 30 percent less burn per tick than in 0.3.1-beta. Inferno keeps its phase-two damage values. Every tier uses 3.5 blocks of targeting padding per side, rising to 5 blocks during a dash.
+FIGHT AND REWARD
+Default solo health is 300, 800, 3,000 and 12,000 HP across the four tiers. Normal is tuned for vanilla iron equipment and 20 player HP. Hard and Inferno are intended for upgraded endgame gear. Health scales in multiplayer. Aim for the head or tail to deal full damage. The fight features a custom animated boss bar, local glow effects and separate music for each phase. Winning drops one trophy that can be placed or worn on the head.
 
-PRESENTATION AND REWARD
-Two pairs of cyan eyes, pink markings inside the mouth and pink highlights on the inner teeth glow in their original colors. The dorsal crystals, armor seams and fin tips also glow. A cyan-to-purple animated boss bar, hit afterimages, gradient dialogue, rift effects and battle atmosphere accompany the encounter. Environment effects do not change world time. Low-flash and atmosphere controls are available. Defeating the boss awards one trophy that can be placed or worn on the head. No weapons or ingots drop.
+CONFIGURATION
+Open Mods → WSDoG → Config. Client Settings controls boss music and its volume, the custom boss bar, Low Flash and battle atmosphere. Boss music follows the Hostile Creatures and Master volume controls. Gameplay Settings covers summon drop chance, summoning requirements and boss combat values. In a single-player world, open the Mods menu from the pause screen to edit gameplay settings. Choose Done to save. Client settings remain available in multiplayer. Gameplay settings are controlled by the host and are locked in the menu while connected to a server or when the host opens the world to LAN. Dedicated server administrators edit config/wsdog-synced.toml, which the server syncs to players.
 
-INSTALLATION AND AUDIO
-Requires Minecraft Java 26.3 and NeoForge 26.3.0.92 or later on both client and server. No additional animation or effects library is required. WSEE, WSET and TEA are optional equipment mods, not prerequisites. Boss music uses Hostile Creatures and Master volume, supports true single-player pause/resume and crossfades between phases. The JAR includes both Calamity boss tracks and the combat sound effects. Installing the mod enables them automatically.
+INSTALLATION
+Requires Minecraft Java 26.3 and NeoForge 26.3.0.92 or later. Install WSDoG on the client and server. The mod includes both phase tracks and combat sound effects and requires no extra animation library.
 
-AUTHOR, REFERENCES AND ASSETS
-Project author: ZX_Wu_Sheng.
-Character and setting: Calamity Team / Terraria Calamity Mod.
+AUTHOR AND CREDITS
+Author: ZX_Wu_Sheng
+Character, summon icon and combat sounds: Calamity Team / Terraria Calamity Mod.
 https://github.com/CalamityTeam/CalamityModPublic
-Boss models and shared texture: Scourge Nerds / MC Calamity 0.2.5, CC BY 4.0. Adapted for scale, segments, jaw animation and emissive masks sampled from the original shared texture. The trophy derives from its head model.
+Boss model and shared texture: Scourge Nerds / MC Calamity 0.2.5 (CC BY 4.0). Adapted for the segment layout, moving jaws, selective glow and trophy.
 https://modrinth.com/datapack/mc-calamity
 https://modrinth.com/organization/calamity-mc
 https://creativecommons.org/licenses/by/4.0/
-Attack and effects reference: Yuruni / Devourer of Gods (DoG) 1.2.0, Minecraft 1.21.1 NeoForge hotfix1. Its code and artwork are not bundled.
+Attack and effects reference: Yuruni / Devourer of Gods (DoG) 1.2.0.
 https://www.curseforge.com/minecraft/mc-mods/dog
-Boss music: DM DOKURO — Scourge of the Universe / Universal Collapse. Original sound effects: Calamity Team.
+Boss music: DM DOKURO — Scourge of the Universe / Universal Collapse.
 https://github.com/CalamityTeam/CalamityModMusicPublic
-UI artwork, boss-bar artwork and runtime visual effects are original work by ZX_Wu_Sheng / the WSDoG project. The summon icon is an original Calamity Mod asset, credited to Calamity Team and supplied by ZX_Wu_Sheng for use here. Complete asset provenance and modifications are recorded in META-INF/THIRD_PARTY_NOTICES.md inside the JAR. This is an independent fan project, not an official Calamity release.
+Chinese taunts: CalamityCN (Kcovin / Koibumi).
+https://github.com/Koibumi/CalamityCN/blob/d726ad2b6b98a4c347c7e9ef7ebb232c8794f5c8/Localization/CalamityMod/zh-Hans/Mods.CalamityMod.Status.Boss.hjson
+UI, boss bar artwork and runtime visual effects: ZX_Wu_Sheng / WSDoG. This independent fan project includes asset and modification details in META-INF/THIRD_PARTY_NOTICES.md.
 '''
 
 [[dependencies.${mod_id}]]
